@@ -88,4 +88,28 @@
   \ganttlink[link type=FS, link label color=red, link fs left=\FSLforce]{rfs2}{rfs1}
 \end{ganttchart}
 
+\clearpage
+
+% 7) SFx con intermedias (ajuste de quiebre derecho por envolvente)
+\begin{ganttchart}{1}{20}
+  \gantttitle{SFx con intermedias}{20} \\ 
+  \ganttbar[name=sx1]{A}{4}{7} \\
+  \ganttbar[name=sx2]{B}{14}{18} \\
+  \ganttbar[name=sxi1]{I1}{8}{10} \\
+  \ganttbar[name=sxi2]{I2}{11}{13} \\
+  \ganttlink[link type=SFx, link label color=purple]{sx1}{sx2}
+\end{ganttchart}
+
+\vspace{1.2em}
+
+% 8) FSx con intermedias (ajuste de quiebre izquierdo por envolvente)
+\begin{ganttchart}{1}{20}
+  \gantttitle{FSx con intermedias}{20} \\ 
+  \ganttbar[name=fx1]{A}{4}{8} \\
+  \ganttbar[name=fx2]{B}{12}{16} \\
+  \ganttbar[name=fxi1]{I1}{9}{11} \\
+  \ganttbar[name=fxi2]{I2}{10}{12} \\
+  \ganttlink[link type=FSx, link label color=teal]{fx1}{fx2}
+\end{ganttchart}
+
 \end{document}
