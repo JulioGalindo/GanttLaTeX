@@ -1,0 +1,91 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{pgfgantt}
+\usepackage{gantt}
+\usepackage{xcolor}
+
+\begin{document}
+
+\section*{Ejemplos concisos de enlaces pgfgantt}
+
+% Ajustes visuales comunes
+\ganttset{
+  vgrid,
+  hgrid,
+  bar height=.6,
+  group height=.7,
+  link bulge=0.7
+}
+
+% Mostrar etiquetas globalmente
+\ShowLinkNumberstrue
+
+% 1) SS: inicio a inicio
+\begin{ganttchart}{1}{12}
+  \gantttitle{SS: t1 \textrightarrow{} t2}{12} \\ 
+  \ganttbar[name=ss1]{t1}{3}{8} \\
+  \ganttbar[name=ss2]{t2}{5}{11} \\
+  \ganttlink[link type=SS, link label color=purple, link label plus=true]{ss1}{ss2}
+\end{ganttchart}
+
+\vspace{1.2em}
+
+% 2) SF: inicio a fin
+\begin{ganttchart}{1}{12}
+  \gantttitle{SF: t1 \textrightarrow{} t2}{12} \\ 
+  \ganttbar[name=sf1]{t1}{3}{8} \\
+  \ganttbar[name=sf2]{t2}{6}{10} \\
+  \ganttlink[link type=SF]{sf1}{sf2}
+\end{ganttchart}
+
+\vspace{1.2em}
+
+% 3) FS: fin a inicio
+\begin{ganttchart}{1}{12}
+  \gantttitle{FS: t1 \textrightarrow{} t2}{12} \\ 
+  \ganttbar[name=fs1]{t1}{2}{6} \\
+  \ganttbar[name=fs2]{t2}{8}{11} \\
+  \ganttlink[link type=FS]{fs1}{fs2}
+\end{ganttchart}
+
+\vspace{1.2em}
+
+% 4) FF: fin a fin
+\begin{ganttchart}{1}{12}
+  \gantttitle{FF: t1 \textrightarrow{} t2}{12} \\ 
+  \ganttbar[name=ff1]{t1}{4}{7} \\
+  \ganttbar[name=ff2]{t2}{8}{11} \\
+  \ganttlink[link type=FF]{ff1}{ff2}
+\end{ganttchart}
+
+\clearpage
+
+% 5) SF en sentido inverso con ancla derecha forzada
+\begin{ganttchart}{1}{16}
+  \gantttitle{SF inverso: t2 \textrightarrow{} t1 (derecha forzada)}{16} \\ 
+  \ganttbar[name=rsf1]{t1}{4}{6} \\
+  \ganttbar[name=rsf2]{t2}{10}{14} \\
+  % Forzar quiebre derecho a la derecha del fin de t2
+  \pgfmathsetlengthmacro{\LocalOffset}{\sfHorizFactor*\ganttvalueof{x unit}}
+  \pgfmathsetlengthmacro{\LocalExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}
+  \pgfextractx{\tempLen}{\pgfpointanchor{rsf2}{east}}\addtolength{\tempLen}{\LocalOffset}\addtolength{\tempLen}{\LocalExtra}
+  \edef\SFRforce{\the\tempLen}
+  \ganttlink[link type=SF, link label color=blue, link sf right=\SFRforce]{rsf2}{rsf1}
+\end{ganttchart}
+
+\vspace{1.2em}
+
+% 6) FS en sentido inverso con ancla izquierda forzada
+\begin{ganttchart}{1}{16}
+  \gantttitle{FS inverso: t2 \textrightarrow{} t1 (izquierda forzada)}{16} \\ 
+  \ganttbar[name=rfs1]{t1}{4}{6} \\
+  \ganttbar[name=rfs2]{t2}{10}{14} \\
+  % Forzar quiebre izquierdo a la izquierda del inicio de t1
+  \pgfmathsetlengthmacro{\LocalOffset}{\sfHorizFactor*\ganttvalueof{x unit}}
+  \pgfmathsetlengthmacro{\LocalExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}
+  \pgfextractx{\tempLen}{\pgfpointanchor{rfs1}{west}}\addtolength{\tempLen}{-\LocalOffset}\addtolength{\tempLen}{-\LocalExtra}
+  \edef\FSLforce{\the\tempLen}
+  \ganttlink[link type=FS, link label color=red, link fs left=\FSLforce]{rfs2}{rfs1}
+\end{ganttchart}
+
+\end{document}
