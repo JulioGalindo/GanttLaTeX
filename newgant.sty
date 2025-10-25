@@ -1,0 +1,108 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{newgant}[2025/10/25 Minimal link routing for pgfgantt]
+\RequirePackage{pgfgantt}
+
+% geometry and keys (minimal)
+\newcommand{\sfHorizFactor}{0.9}
+\newcommand{\LinkEnvExtraFactor}{0.5}
+\newlength{\LinkHVGap} \setlength{\LinkHVGap}{15pt}
+\newlength{\MUnitLen}\setlength{\MUnitLen}{0pt}
+\newcommand{\LinkGapM}{0.3}
+\newlength{\LinkLabelInnerSep}\setlength{\LinkLabelInnerSep}{1pt}
+\newif\ifShowLinkNumbers\ShowLinkNumbersfalse
+\pgfkeys{/pgfgantt/.cd,
+  link label color/.initial=,
+  link label plus/.initial=,
+  link hv ref/.initial=,
+  link hv gap/.initial=,
+  link route/.initial=,
+  link sf right/.initial=,
+  link fs left/.initial=
+}
+
+% working lengths
+\newlength{\tempLen}\newlength{\tempLenB}
+\newlength{\xEnvMin}\newlength{\xEnvMax}
+\newlength{\yMin}\newlength{\yMax}\newlength{\yHV}
+
+% SS: left rail
+\newganttlinktype{SS}{%
+  \ganttsetstartanchor{west} \ganttsetendanchor{west}
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}
+  \pgfmathsetlengthmacro{\xBack}{\xLeft-\xOffsetBase}
+  % rail
+  \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}
+  \setlength{\tempLen}{\LinkHVGap}\ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi
+  \setlength{\yHV}{\yUpper}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+  \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xBack,\yUpper)--(\xBack,\yLower)--(\xRight,\yLower);}
+
+% SF: left then right (H-V-H-V-H) with optional override for right
+\newganttlinktype{SF}{%
+  \ganttsetstartanchor{west} \ganttsetendanchor{east}
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}
+  \pgfmathsetlengthmacro{\xBreakLeft}{\xLeft-\xOffsetBase}
+  \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}
+  \setlength{\tempLen}{\LinkHVGap}\ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi
+  \setlength{\yHV}{\yUpper}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+  % default right
+  \pgfmathsetlengthmacro{\xBreakRight}{\xRight+\xOffsetBase}
+  % optional override
+  \pgfkeysgetvalue{/pgfgantt/link sf right}{\LinkSFR}
+  \ifx\LinkSFR\empty\else\xdef\xBreakRight{\LinkSFR}\fi
+  \draw [/pgfgantt/link]
+    (\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);}
+
+% FS: right then left (H-V-H-V-H) with optional override for left
+\newganttlinktype{FS}{%
+  \ganttsetstartanchor{east} \ganttsetendanchor{west}
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}
+  \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}
+  \setlength{\tempLen}{\LinkHVGap}\ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi
+  \setlength{\yHV}{\yUpper}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+  \pgfmathsetlengthmacro{\FSRight}{\xLeft+\xOffsetBase}
+  \pgfmathsetlengthmacro{\FSLeft}{\xRight-\xOffsetBase}
+  \pgfkeysgetvalue{/pgfgantt/link fs left}{\LinkFSL}
+  \ifx\LinkFSL\empty\else\xdef\FSLeft{\LinkFSL}\fi
+  \draw [/pgfgantt/link]
+    (\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);}
+
+% FF: right rail
+\newganttlinktype{FF}{%
+  \ganttsetstartanchor{east} \ganttsetendanchor{east}
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}
+  \pgfmathsetlengthmacro{\xForward}{\xLeft+\xOffsetBase}
+  \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xForward,\yUpper)--(\xForward,\yLower)--(\xRight,\yLower);}
+
+% Aliases with trailing x
+\newganttlinktype{SSx}{\ganttsetstartanchor{west} \ganttsetendanchor{west}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xBack}{\xLeft-\xOffsetBase}%
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
+  \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi\setlength{\yHV}{\yUpper}%
+  \ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi%
+  \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xBack,\yUpper)--(\xBack,\yLower)--(\xRight,\yLower);}
+\newganttlinktype{SFx}{\ganttsetstartanchor{west} \ganttsetendanchor{east}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xBreakLeft}{\xLeft-\xOffsetBase}%
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
+  \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi\setlength{\yHV}{\yUpper}%
+  \ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi%
+  \pgfmathsetlengthmacro{\xBreakRight}{\xRight+\xOffsetBase}%
+  \pgfkeysgetvalue{/pgfgantt/link sf right}{\LinkSFR}\ifx\LinkSFR\empty\else\xdef\xBreakRight{\LinkSFR}\fi%
+  \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);}
+\newganttlinktype{FSx}{\ganttsetstartanchor{east} \ganttsetendanchor{west}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
+  \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi\setlength{\yHV}{\yUpper}%
+  \ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi%
+  \pgfmathsetlengthmacro{\FSRight}{\xLeft+\xOffsetBase}%
+  \pgfmathsetlengthmacro{\FSLeft}{\xRight-\xOffsetBase}%
+  \pgfkeysgetvalue{/pgfgantt/link fs left}{\LinkFSL}\ifx\LinkFSL\empty\else\xdef\FSLeft{\LinkFSL}\fi%
+  \draw [/pgfgantt/link](\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);}
+\newganttlinktype{FFx}{\ganttsetstartanchor{east} \ganttsetendanchor{east}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xForward}{\xLeft+\xOffsetBase}%
+  \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xForward,\yUpper)--(\xForward,\yLower)--(\xRight,\yLower);}
