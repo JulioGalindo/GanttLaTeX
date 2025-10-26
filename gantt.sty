@@ -113,17 +113,8 @@
   % optional override
   \pgfkeysgetvalue{/pgfgantt/link sf right}{\LinkSFR}%
   \ifx\LinkSFR\empty\else\xdef\xBreakRight{\LinkSFR}\fi%
-  % choose 3-line when span > 3*offset
-  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
-  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
-  \ifdim\tempLen>\tempLenB
-    \pgfmathsetlengthmacro{\xMid}{\xLeft-\xOffsetBase}
-    \draw [/pgfgantt/link]
-      (\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);%
-  \else
-    \draw [/pgfgantt/link]
-      (\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);%
-  \fi
+  \draw [/pgfgantt/link]
+    (\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);%
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
   \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
   \def\Yes{true}\def\No{false}%
