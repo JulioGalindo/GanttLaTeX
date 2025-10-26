@@ -68,9 +68,14 @@
   \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
   \pgfmathsetlengthmacro{\xBack}{\xLeft-\xOffsetBase}%
   % ensure vertical not before target start (reverse case)
+  % measure starts and clamp only for reverse (source start > target start)
+  \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
   \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
-  \setlength{\tempLen}{\xBack}\setlength{\tempLenB}{\xStartTgt}%
-  \ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBack}{\xStartTgt}\fi%
+  \setlength{\tempLen}{\xStartSrc}\setlength{\tempLenB}{\xStartTgt}%
+  \ifdim\tempLen>\tempLenB
+    \setlength{\tempLen}{\xBack}\setlength{\tempLenB}{\xStartTgt}%
+    \ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBack}{\xStartTgt}\fi%
+  \fi%
   % vertical rail position
   \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}%
   \setlength{\tempLen}{\LinkHVGap}%
@@ -148,17 +153,8 @@
   % optional override
   \pgfkeysgetvalue{/pgfgantt/link fs left}{\LinkFSL}%
   \ifx\LinkFSL\empty\else\xdef\FSLeft{\LinkFSL}\fi%
-  % three-lines vs five-lines
-  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
-  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
-  \ifdim\tempLen>\tempLenB
-    \pgfmathsetmacro{\xMidPt}{(\FSRight/1pt + \FSLeft/1pt)/2}
-    \pgfmathsetlengthmacro{\xMid}{\xMidPt pt}
-    \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);%
-  \else
-    \draw [/pgfgantt/link]
-      (\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);%
-  \fi
+  \draw [/pgfgantt/link]
+    (\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);%
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
   \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
   \def\Yes{true}\def\No{false}%
@@ -213,10 +209,18 @@
 % Convenient aliases with trailing x (with labels and simple envelope where relevant)
 \newganttlinktype{SSx}{\ganttsetstartanchor{west} \ganttsetendanchor{west}%
   \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
-  \pgfmathsetlengthmacro{\xBack}{\xLeft-\xOffsetBase}%
-  % clamp vertical not before target start
+  % measure starts
+  \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
   \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
-  \setlength{\tempLen}{\xBack}\setlength{\tempLenB}{\xStartTgt}\ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBack}{\xStartTgt}\fi%
+  % envelope across intermediates (left bound)
+  \setlength{\yMin}{\yUpper}\setlength{\yMax}{\yLower}%
+  \ifdim\yMin>\yMax \setlength{\tempLen}{\yMin}\setlength{\yMin}{\yMax}\setlength{\yMax}{\tempLen}\fi%
+  \setlength{\xEnvMin}{\xStartSrc}%
+  \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##3<\xEnvMin \setlength{\xEnvMin}{##3}\fi \fi\fi} \the\GanttBarToks\endgroup
+  % choose vertical strictly left of both starts and envelope
+  \setlength{\tempLen}{\xStartSrc}\ifdim\xStartTgt<\tempLen \setlength{\tempLen}{\xStartTgt}\fi
+  \setlength{\tempLenB}{\xEnvMin}\ifdim\tempLenB<\tempLen \setlength{\tempLen}{\tempLenB}\fi
+  \pgfmathsetlengthmacro{\xBack}{\the\tempLen - \xOffsetBase - \LinkEnvExtraFactor*\ganttvalueof{x unit}}%
   \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
   \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi\setlength{\yHV}{\yUpper}%
   \ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi%
@@ -304,27 +308,21 @@
     \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
       {\LinkLabelText{\FSLblSign}{\pgfmathprintnumber{\FSLblAbs}}};\fi%
   \pgfkeysgetvalue{/pgfgantt/link fs left}{\LinkFSL}\ifx\LinkFSL\empty\else\xdef\FSLeft{\LinkFSL}\fi%
-  % three-lines vs five-lines
-  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
-  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
-  \ifdim\tempLen>\tempLenB
-    \pgfmathsetmacro{\xMidPt}{(\FSRight/1pt + \FSLeft/1pt)/2}
-    \pgfmathsetlengthmacro{\xMid}{\xMidPt pt}
-    \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);%
-  \else
-    \draw [/pgfgantt/link](\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);%
-  \fi}
+  \draw [/pgfgantt/link](\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);} 
 \newganttlinktype{FFx}{\ganttsetstartanchor{east} \ganttsetendanchor{east}%
   \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
-  \pgfmathsetlengthmacro{\xForward}{\xLeft+\xOffsetBase}%
-  % ensure vertical not before target finish for long spans
-  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
-  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
-  \ifdim\tempLen>\tempLenB
-    \pgfmathsetlengthmacro{\xMidA}{\xLeft+\xOffsetBase}
-    \pgfmathsetlengthmacro{\xMidB}{\xRight+\xOffsetBase}
-    \pgfmathsetlengthmacro{\xForward}{max(\xMidA,\xMidB)}
-  \fi
+  % measure finishes
+  \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
+  \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
+  % envelope across intermediates (right bound)
+  \setlength{\yMin}{\yUpper}\setlength{\yMax}{\yLower}%
+  \ifdim\yMin>\yMax \setlength{\tempLen}{\yMin}\setlength{\yMin}{\yMax}\setlength{\yMax}{\tempLen}\fi%
+  \setlength{\xEnvMax}{\xFinishSrc}%
+  \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##4>\xEnvMax \setlength{\xEnvMax}{##4}\fi \fi\fi} \the\GanttBarToks\endgroup
+  % choose vertical strictly right of both finishes and envelope
+  \setlength{\tempLen}{\xFinishSrc}\ifdim\xFinishTgt>\tempLen \setlength{\tempLen}{\xFinishTgt}\fi
+  \setlength{\tempLenB}{\xEnvMax}\ifdim\tempLenB>\tempLen \setlength{\tempLen}{\tempLenB}\fi
+  \pgfmathsetlengthmacro{\xForward}{\the\tempLen + \xOffsetBase + \LinkEnvExtraFactor*\ganttvalueof{x unit}}%
   \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xForward,\yUpper)--(\xForward,\yLower)--(\xRight,\yLower);%
   \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
     \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
