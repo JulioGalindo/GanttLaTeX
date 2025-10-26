@@ -1,0 +1,183 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{pgfgantt}
+\usepackage{gantt}
+\usepackage{xcolor}
+
+\begin{document}
+
+\section*{multiple\_test: Actividades con intermedias (t1..t5)}
+\ganttset{vgrid,hgrid,bar height=.6,link bulge=0.7}
+\ShowLinkNumberstrue
+
+% Caso 1: t1 before t5; intermediates before/between/across/within/after
+\subsection*{Caso 1: t1 [3,6], t5 [12,16]}
+% Pattern A: intermediates before both
+\begin{ganttchart}{1}{20}
+  \gantttitle{C1-A: before both (SS/SSx/SF/SFx/FS/FSx/FF/FFx) t1→t5}{20} \\
+  \ganttbar[name=m1a]{t1}{3}{6} \\
+  \ganttbar[name=m1e]{t5}{12}{16} \\
+  \ganttbar[name=m1b]{t2}{2}{3} \\
+  \ganttbar[name=m1c]{t3}{4}{5} \\
+  \ganttbar[name=m1d]{t4}{6}{7} \\
+  \ganttlink[link type=SS,  link label color=red]{m1a}{m1e}
+  \ganttlink[link type=SSx, link label color=red]{m1a}{m1e}
+  \ganttlink[link type=SF,  link label color=red]{m1a}{m1e}
+  \ganttlink[link type=SFx, link label color=red]{m1a}{m1e}
+  \ganttlink[link type=FS,  link label color=red]{m1a}{m1e}
+  \ganttlink[link type=FSx, link label color=red]{m1a}{m1e}
+  \ganttlink[link type=FF,  link label color=red]{m1a}{m1e}
+  \ganttlink[link type=FFx, link label color=red]{m1a}{m1e}
+\end{ganttchart}
+% Pattern B: intermediates end inside (start before, end mid)
+\begin{ganttchart}{1}{20}
+  \gantttitle{C1-B: end mid}{20} \\
+  \ganttbar[name=m1b1]{t1}{3}{6} \\
+  \ganttbar[name=m1b5]{t5}{12}{16} \\
+  \ganttbar[name=m1b2]{t2}{2}{10} \\
+  \ganttbar[name=m1b3]{t3}{5}{8} \\
+  \ganttbar[name=m1b4]{t4}{6}{9} \\
+  \ganttlink[link type=SS,  link label color=red]{m1b1}{m1b5}
+  \ganttlink[link type=SSx, link label color=red]{m1b1}{m1b5}
+  \ganttlink[link type=SF,  link label color=red]{m1b1}{m1b5}
+  \ganttlink[link type=SFx, link label color=red]{m1b1}{m1b5}
+  \ganttlink[link type=FS,  link label color=red]{m1b1}{m1b5}
+  \ganttlink[link type=FSx, link label color=red]{m1b1}{m1b5}
+  \ganttlink[link type=FF,  link label color=red]{m1b1}{m1b5}
+  \ganttlink[link type=FFx, link label color=red]{m1b1}{m1b5}
+\end{ganttchart}
+% Pattern C: intermediates across (start before, end after)
+\begin{ganttchart}{1}{22}
+  \gantttitle{C1-C: across}{22} \\
+  \ganttbar[name=m1c1]{t1}{3}{6} \\
+  \ganttbar[name=m1c5]{t5}{12}{16} \\
+  \ganttbar[name=m1c2]{t2}{4}{18} \\
+  \ganttbar[name=m1c3]{t3}{7}{15} \\
+  \ganttbar[name=m1c4]{t4}{9}{13} \\
+  \ganttlink[link type=SS,  link label color=red]{m1c1}{m1c5}
+  \ganttlink[link type=SSx, link label color=red]{m1c1}{m1c5}
+  \ganttlink[link type=SF,  link label color=red]{m1c1}{m1c5}
+  \ganttlink[link type=SFx, link label color=red]{m1c1}{m1c5}
+  \ganttlink[link type=FS,  link label color=red]{m1c1}{m1c5}
+  \ganttlink[link type=FSx, link label color=red]{m1c1}{m1c5}
+  \ganttlink[link type=FF,  link label color=red]{m1c1}{m1c5}
+  \ganttlink[link type=FFx, link label color=red]{m1c1}{m1c5}
+\end{ganttchart}
+% Pattern D: intermediates start inside, end before end of t5
+\begin{ganttchart}{1}{22}
+  \gantttitle{C1-D: start mid, end before}{22} \\
+  \ganttbar[name=m1d1]{t1}{3}{6} \\
+  \ganttbar[name=m1d5]{t5}{12}{16} \\
+  \ganttbar[name=m1d2]{t2}{12}{13} \\
+  \ganttbar[name=m1d3]{t3}{13}{14} \\
+  \ganttbar[name=m1d4]{t4}{14}{15} \\
+  \ganttlink[link type=SS,  link label color=red]{m1d1}{m1d5}
+  \ganttlink[link type=SSx, link label color=red]{m1d1}{m1d5}
+  \ganttlink[link type=SF,  link label color=red]{m1d1}{m1d5}
+  \ganttlink[link type=SFx, link label color=red]{m1d1}{m1d5}
+  \ganttlink[link type=FS,  link label color=red]{m1d1}{m1d5}
+  \ganttlink[link type=FSx, link label color=red]{m1d1}{m1d5}
+  \ganttlink[link type=FF,  link label color=red]{m1d1}{m1d5}
+  \ganttlink[link type=FFx, link label color=red]{m1d1}{m1d5}
+\end{ganttchart}
+% Pattern E: intermediates after both
+\begin{ganttchart}{1}{22}
+  \gantttitle{C1-E: after both}{22} \\
+  \ganttbar[name=m1e1]{t1}{3}{6} \\
+  \ganttbar[name=m1e5]{t5}{12}{16} \\
+  \ganttbar[name=m1e2]{t2}{17}{19} \\
+  \ganttbar[name=m1e3]{t3}{16}{20} \\
+  \ganttbar[name=m1e4]{t4}{18}{21} \\
+  \ganttlink[link type=SS,  link label color=red]{m1e1}{m1e5}
+  \ganttlink[link type=SSx, link label color=red]{m1e1}{m1e5}
+  \ganttlink[link type=SF,  link label color=red]{m1e1}{m1e5}
+  \ganttlink[link type=SFx, link label color=red]{m1e1}{m1e5}
+  \ganttlink[link type=FS,  link label color=red]{m1e1}{m1e5}
+  \ganttlink[link type=FSx, link label color=red]{m1e1}{m1e5}
+  \ganttlink[link type=FF,  link label color=red]{m1e1}{m1e5}
+  \ganttlink[link type=FFx, link label color=red]{m1e1}{m1e5}
+\end{ganttchart}
+
+% Caso 2: t1 starts before and ends inside t5
+\clearpage
+\subsection*{Caso 2: t1 [3,9], t5 [6,16]}
+% Show one representative pattern set (repeat as in Caso 1)
+\begin{ganttchart}{1}{22}
+  \gantttitle{C2: intermediates assorted, t1→t5}{22} \\
+  \ganttbar[name=m2a]{t1}{3}{9} \\
+  \ganttbar[name=m2e]{t5}{6}{16} \\
+  \ganttbar[name=m2b]{t2}{2}{5} \\
+  \ganttbar[name=m2c]{t3}{4}{12} \\
+  \ganttbar[name=m2d]{t4}{14}{15} \\
+  \ganttlink[link type=SS,  link label color=red]{m2a}{m2e}
+  \ganttlink[link type=SSx, link label color=red]{m2a}{m2e}
+  \ganttlink[link type=SF,  link label color=red]{m2a}{m2e}
+  \ganttlink[link type=SFx, link label color=red]{m2a}{m2e}
+  \ganttlink[link type=FS,  link label color=red]{m2a}{m2e}
+  \ganttlink[link type=FSx, link label color=red]{m2a}{m2e}
+  \ganttlink[link type=FF,  link label color=red]{m2a}{m2e}
+  \ganttlink[link type=FFx, link label color=red]{m2a}{m2e}
+\end{ganttchart}
+
+% Caso 3: t1 spans across t5
+\clearpage
+\subsection*{Caso 3: t1 [3,18], t5 [8,14]}
+\begin{ganttchart}{1}{24}
+  \gantttitle{C3: intermediates assorted, t1→t5}{24} \\
+  \ganttbar[name=m3a]{t1}{3}{18} \\
+  \ganttbar[name=m3e]{t5}{8}{14} \\
+  \ganttbar[name=m3b]{t2}{5}{7} \\
+  \ganttbar[name=m3c]{t3}{6}{20} \\
+  \ganttbar[name=m3d]{t4}{10}{12} \\
+  \ganttlink[link type=SS,  link label color=red]{m3a}{m3e}
+  \ganttlink[link type=SSx, link label color=red]{m3a}{m3e}
+  \ganttlink[link type=SF,  link label color=red]{m3a}{m3e}
+  \ganttlink[link type=SFx, link label color=red]{m3a}{m3e}
+  \ganttlink[link type=FS,  link label color=red]{m3a}{m3e}
+  \ganttlink[link type=FSx, link label color=red]{m3a}{m3e}
+  \ganttlink[link type=FF,  link label color=red]{m3a}{m3e}
+  \ganttlink[link type=FFx, link label color=red]{m3a}{m3e}
+\end{ganttchart}
+
+% Caso 4: t1 starts within t5 and ends before
+\clearpage
+\subsection*{Caso 4: t1 [10,12], t5 [6,16]}
+\begin{ganttchart}{1}{24}
+  \gantttitle{C4: intermediates assorted, t1→t5}{24} \\
+  \ganttbar[name=m4a]{t1}{10}{12} \\
+  \ganttbar[name=m4e]{t5}{6}{16} \\
+  \ganttbar[name=m4b]{t2}{2}{5} \\
+  \ganttbar[name=m4c]{t3}{8}{10} \\
+  \ganttbar[name=m4d]{t4}{12}{15} \\
+  \ganttlink[link type=SS,  link label color=red]{m4a}{m4e}
+  \ganttlink[link type=SSx, link label color=red]{m4a}{m4e}
+  \ganttlink[link type=SF,  link label color=red]{m4a}{m4e}
+  \ganttlink[link type=SFx, link label color=red]{m4a}{m4e}
+  \ganttlink[link type=FS,  link label color=red]{m4a}{m4e}
+  \ganttlink[link type=FSx, link label color=red]{m4a}{m4e}
+  \ganttlink[link type=FF,  link label color=red]{m4a}{m4e}
+  \ganttlink[link type=FFx, link label color=red]{m4a}{m4e}
+\end{ganttchart}
+
+% Caso 5: t1 after t5
+\clearpage
+\subsection*{Caso 5: t1 [16,19], t5 [6,10]}
+\begin{ganttchart}{1}{26}
+  \gantttitle{C5: intermediates assorted, t1→t5}{26} \\
+  \ganttbar[name=m5a]{t1}{16}{19} \\
+  \ganttbar[name=m5e]{t5}{6}{10} \\
+  \ganttbar[name=m5b]{t2}{3}{5} \\
+  \ganttbar[name=m5c]{t3}{8}{12} \\
+  \ganttbar[name=m5d]{t4}{13}{15} \\
+  \ganttlink[link type=SS,  link label color=red]{m5a}{m5e}
+  \ganttlink[link type=SSx, link label color=red]{m5a}{m5e}
+  \ganttlink[link type=SF,  link label color=red]{m5a}{m5e}
+  \ganttlink[link type=SFx, link label color=red]{m5a}{m5e}
+  \ganttlink[link type=FS,  link label color=red]{m5a}{m5e}
+  \ganttlink[link type=FSx, link label color=red]{m5a}{m5e}
+  \ganttlink[link type=FF,  link label color=red]{m5a}{m5e}
+  \ganttlink[link type=FFx, link label color=red]{m5a}{m5e}
+\end{ganttchart}
+
+\end{document}
+
