@@ -21,6 +21,7 @@
 \pgfkeys{/pgfgantt/.cd,
   link label color/.initial=,
   link label plus/.initial=,
+  link label show/.initial=,
   link hv ref/.initial=,
   link hv gap/.initial=,
   link route/.initial=,
@@ -41,6 +42,7 @@
 % Working lengths
 \newlength{\tempLen}\newlength{\tempLenB}
 \newlength{\yHV}
+\newif\ifDoShowLabel
 \newlength{\xEnvMin}\newlength{\xEnvMax}
 \newlength{\yMin}\newlength{\yMax}
 \newlength{\LabelLeftX}\newlength{\LabelRightX}
@@ -65,6 +67,10 @@
   \ganttsetstartanchor{west} \ganttsetendanchor{west}%
   \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
   \pgfmathsetlengthmacro{\xBack}{\xLeft-\xOffsetBase}%
+  % ensure vertical not before target start (reverse case)
+  \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
+  \setlength{\tempLen}{\xBack}\setlength{\tempLenB}{\xStartTgt}%
+  \ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBack}{\xStartTgt}\fi%
   % vertical rail position
   \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}%
   \setlength{\tempLen}{\LinkHVGap}%
@@ -73,7 +79,11 @@
   \ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi%
   \draw [/pgfgantt/link]
     (\xLeft,\yUpper)--(\xBack,\yUpper)--(\xBack,\yLower)--(\xRight,\yLower);%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
+  \def\Yes{true}\def\No{false}%
+  \ifx\LinkLblShowOpt\empty\relax\ifShowLinkNumbers\DoShowLabeltrue\fi\else\ifx\LinkLblShowOpt\Yes\DoShowLabeltrue\fi\fi%
+  \ifDoShowLabel
     \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
     \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
     \pgfmathsetmacro{\SSPeriodsSigned}{(\xStartTgt/1pt - \xStartSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
@@ -103,9 +113,22 @@
   % optional override
   \pgfkeysgetvalue{/pgfgantt/link sf right}{\LinkSFR}%
   \ifx\LinkSFR\empty\else\xdef\xBreakRight{\LinkSFR}\fi%
-  \draw [/pgfgantt/link]
-    (\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  % choose 3-line when span > 3*offset
+  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
+  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
+  \ifdim\tempLen>\tempLenB
+    \pgfmathsetlengthmacro{\xMid}{\xLeft-\xOffsetBase}
+    \draw [/pgfgantt/link]
+      (\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);%
+  \else
+    \draw [/pgfgantt/link]
+      (\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);%
+  \fi
+  \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
+  \def\Yes{true}\def\No{false}%
+  \ifx\LinkLblShowOpt\empty\relax\ifShowLinkNumbers\DoShowLabeltrue\fi\else\ifx\LinkLblShowOpt\Yes\DoShowLabeltrue\fi\fi%
+  \ifDoShowLabel
     \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
     \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
     \pgfmathsetmacro{\SFPeriodsSigned}{(\xFinishTgt/1pt - \xStartSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
@@ -134,9 +157,22 @@
   % optional override
   \pgfkeysgetvalue{/pgfgantt/link fs left}{\LinkFSL}%
   \ifx\LinkFSL\empty\else\xdef\FSLeft{\LinkFSL}\fi%
-  \draw [/pgfgantt/link]
-    (\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  % three-lines vs five-lines
+  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
+  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
+  \ifdim\tempLen>\tempLenB
+    \pgfmathsetmacro{\xMidPt}{(\FSRight/1pt + \FSLeft/1pt)/2}
+    \pgfmathsetlengthmacro{\xMid}{\xMidPt pt}
+    \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);%
+  \else
+    \draw [/pgfgantt/link]
+      (\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);%
+  \fi
+  \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
+  \def\Yes{true}\def\No{false}%
+  \ifx\LinkLblShowOpt\empty\relax\ifShowLinkNumbers\DoShowLabeltrue\fi\else\ifx\LinkLblShowOpt\Yes\DoShowLabeltrue\fi\fi%
+  \ifDoShowLabel
     \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
     \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
     \pgfmathsetmacro{\FSPeriodsSigned}{(\xStartTgt/1pt - \xFinishSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
@@ -155,9 +191,21 @@
   \ganttsetstartanchor{east} \ganttsetendanchor{east}%
   \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
   \pgfmathsetlengthmacro{\xForward}{\xLeft+\xOffsetBase}%
+  % three-lines adjustment: ensure vertical after target finish when span large
+  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
+  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
+  \ifdim\tempLen>\tempLenB
+    \pgfmathsetlengthmacro{\xMidA}{\xLeft+\xOffsetBase}
+    \pgfmathsetlengthmacro{\xMidB}{\xRight+\xOffsetBase}
+    \pgfmathsetlengthmacro{\xForward}{max(\xMidA,\xMidB)}
+  \fi
   \draw [/pgfgantt/link]
     (\xLeft,\yUpper)--(\xForward,\yUpper)--(\xForward,\yLower)--(\xRight,\yLower);%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
+  \def\Yes{true}\def\No{false}%
+  \ifx\LinkLblShowOpt\empty\relax\ifShowLinkNumbers\DoShowLabeltrue\fi\else\ifx\LinkLblShowOpt\Yes\DoShowLabeltrue\fi\fi%
+  \ifDoShowLabel
     \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
     \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
     \pgfmathsetmacro{\FFPeriodsSigned}{(\xFinishTgt/1pt - \xFinishSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%

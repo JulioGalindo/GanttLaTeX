@@ -8,7 +8,7 @@
 
 \section*{simple\_test: Dos actividades (t1, t2)}
 \ganttset{vgrid,hgrid,bar height=.6,link bulge=0.7}
-\ShowLinkNumberstrue
+\ShowLinkNumbersfalse
 
 % Case 1: t1 before start of t2 (t1 ends before t2 starts)
 \subsection*{Caso 1: t1 [3,6], t2 [10,14]}
@@ -17,98 +17,98 @@
   \gantttitle{C1 SS t1→t2}{18} \\
   \ganttbar[name=c1a]{t1}{3}{6} \\
   \ganttbar[name=c1b]{t2}{10}{14} \\
-  \ganttlink[link type=SS, link label color=red]{c1a}{c1b}
+  \ganttlink[link type=SS, link label color=red, link label show=true]{c1a}{c1b}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SF t1→t2}{18} \\
   \ganttbar[name=c1a2]{t1}{3}{6} \\
   \ganttbar[name=c1b2]{t2}{10}{14} \\
-  \ganttlink[link type=SF, link label color=red]{c1a2}{c1b2}
+  \ganttlink[link type=SF, link label color=red, link label show=true]{c1a2}{c1b2}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FS t1→t2}{18} \\
   \ganttbar[name=c1a3]{t1}{3}{6} \\
   \ganttbar[name=c1b3]{t2}{10}{14} \\
-  \ganttlink[link type=FS, link label color=red]{c1a3}{c1b3}
+  \ganttlink[link type=FS, link label color=red, link label show=true]{c1a3}{c1b3}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FF t1→t2}{18} \\
   \ganttbar[name=c1a4]{t1}{3}{6} \\
   \ganttbar[name=c1b4]{t2}{10}{14} \\
-  \ganttlink[link type=FF, link label color=red]{c1a4}{c1b4}
+  \ganttlink[link type=FF, link label color=red, link label show=true]{c1a4}{c1b4}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SSx t1→t2}{18} \\
   \ganttbar[name=c1a5]{t1}{3}{6} \\
   \ganttbar[name=c1b5]{t2}{10}{14} \\
-  \ganttlink[link type=SSx, link label color=red]{c1a5}{c1b5}
+  \ganttlink[link type=SSx, link label color=red, link label show=true]{c1a5}{c1b5}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SFx t1→t2}{18} \\
   \ganttbar[name=c1a6]{t1}{3}{6} \\
   \ganttbar[name=c1b6]{t2}{10}{14} \\
-  \ganttlink[link type=SFx, link label color=red]{c1a6}{c1b6}
+  \ganttlink[link type=SFx, link label color=red, link label show=true]{c1a6}{c1b6}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FSx t1→t2}{18} \\
   \ganttbar[name=c1a7]{t1}{3}{6} \\
   \ganttbar[name=c1b7]{t2}{10}{14} \\
-  \ganttlink[link type=FSx, link label color=red]{c1a7}{c1b7}
+  \ganttlink[link type=FSx, link label color=red, link label show=true]{c1a7}{c1b7}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FFx t1→t2}{18} \\
   \ganttbar[name=c1a8]{t1}{3}{6} \\
   \ganttbar[name=c1b8]{t2}{10}{14} \\
-  \ganttlink[link type=FFx, link label color=red]{c1a8}{c1b8}
+  \ganttlink[link type=FFx, link label color=red, link label show=true]{c1a8}{c1b8}
 \end{ganttchart}
 % Reverse (t2 -> t1)
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SS t2→t1}{18} \\
   \ganttbar[name=c1r1]{t1}{3}{6} \\
   \ganttbar[name=c1r2]{t2}{10}{14} \\
-  \ganttlink[link type=SS, link label color=red]{c1r2}{c1r1}
+  \ganttlink[link type=SS, link label color=red, link label show=true]{c1r2}{c1r1}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SF t2→t1}{18} \\
   \ganttbar[name=c1r3]{t1}{3}{6} \\
   \ganttbar[name=c1r4]{t2}{10}{14} \\
-  \ganttlink[link type=SF, link label color=red]{c1r4}{c1r3}
+  \ganttlink[link type=SF, link label color=red, link label show=true]{c1r4}{c1r3}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FS t2→t1}{18} \\
   \ganttbar[name=c1r5]{t1}{3}{6} \\
   \ganttbar[name=c1r6]{t2}{10}{14} \\
-  \ganttlink[link type=FS, link label color=red]{c1r6}{c1r5}
+  \ganttlink[link type=FS, link label color=red, link label show=true]{c1r6}{c1r5}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FF t2→t1}{18} \\
   \ganttbar[name=c1r7]{t1}{3}{6} \\
   \ganttbar[name=c1r8]{t2}{10}{14} \\
-  \ganttlink[link type=FF, link label color=red]{c1r8}{c1r7}
+  \ganttlink[link type=FF, link label color=red, link label show=true]{c1r8}{c1r7}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SSx t2→t1}{18} \\
   \ganttbar[name=c1r9]{t1}{3}{6} \\
   \ganttbar[name=c1r10]{t2}{10}{14} \\
-  \ganttlink[link type=SSx, link label color=red]{c1r10}{c1r9}
+  \ganttlink[link type=SSx, link label color=red, link label show=true]{c1r10}{c1r9}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SFx t2→t1}{18} \\
   \ganttbar[name=c1r11]{t1}{3}{6} \\
   \ganttbar[name=c1r12]{t2}{10}{14} \\
-  \ganttlink[link type=SFx, link label color=red]{c1r12}{c1r11}
+  \ganttlink[link type=SFx, link label color=red, link label show=true]{c1r12}{c1r11}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FSx t2→t1}{18} \\
   \ganttbar[name=c1r13]{t1}{3}{6} \\
   \ganttbar[name=c1r14]{t2}{10}{14} \\
-  \ganttlink[link type=FSx, link label color=red]{c1r14}{c1r13}
+  \ganttlink[link type=FSx, link label color=red, link label show=true]{c1r14}{c1r13}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FFx t2→t1}{18} \\
   \ganttbar[name=c1r15]{t1}{3}{6} \\
   \ganttbar[name=c1r16]{t2}{10}{14} \\
-  \ganttlink[link type=FFx, link label color=red]{c1r16}{c1r15}
+  \ganttlink[link type=FFx, link label color=red, link label show=true]{c1r16}{c1r15}
 \end{ganttchart}
 
 % Case 2: t1 starts before and ends inside t2
@@ -200,4 +200,3 @@
 \begin{ganttchart}{1}{20}\gantttitle{C5 FFx t2→t1}{20} \\\ganttbar[name=c5r15]{t1}{12}{16} \\\ganttbar[name=c5r16]{t2}{5}{9} \\\ganttlink[link type=FFx, link label color=red]{c5r16}{c5r15}\end{ganttchart}
 
 \end{document}
-
