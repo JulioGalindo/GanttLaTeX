@@ -42,6 +42,7 @@ Icon?
 *.cut
 *.flg
 *.texpadtmp
+*.pdf
 
 # Common editor/project files
 .vscode/
@@ -49,4 +50,3 @@ Icon?
 *.swp
 *.swo
 ~$*
-
