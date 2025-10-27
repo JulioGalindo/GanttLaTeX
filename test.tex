@@ -186,7 +186,7 @@
       -- (\xBreakRight, \yLower)
       -- (\xRight, \yLower);
     % Per-link color (optional)
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}
+    \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}
     \def\LocalLinkTextColor{\LinkTextColor}
     \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi
     % plus=true por enlace
@@ -240,7 +240,7 @@
     \ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBack}{\the\tempLen} \else \pgfmathsetlengthmacro{\xBack}{\the\tempLenB} \fi
     % Medir rótulo con nodo tikz y forzar quiebre si hay números
     % Color por enlace (opcional)
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}
+    \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}
     \def\LocalLinkTextColor{\LinkTextColor}
     \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi
     % plus=true por enlace
@@ -314,7 +314,7 @@
     \pgfmathsetmacro{\FFPeriodsAbs}{abs(\FFPeriodsInt)}
 
     % Color por enlace (opcional)
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}
+    \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}
     \def\LocalLinkTextColor{\LinkTextColor}
     \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi
     % Asegurar que el tramo H inicial (derecha) cubre el ancho del texto (si activo)
@@ -382,7 +382,7 @@
     \the\GanttBarToks
   \endgroup
   % Color por enlace (opcional)
-  \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}
+  \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}
   \def\LocalLinkTextColor{\LinkTextColor}
   \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi
   % plus=true por enlace
@@ -436,7 +436,7 @@
   \pgfmathsetmacro{\SFLblAbs}{abs(\SFLblInt)}
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}
   % Color por enlace (opcional)
-  \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}
+  \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}
   \def\LocalLinkTextColor{\LinkTextColor}
   \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi
   % plus=true por enlace
@@ -550,7 +550,7 @@
   \pgfmathsetlengthmacro{\xMaxFinish}{\xFinishSrc}
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}
   % Color por enlace (opcional)
-  \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}
+  \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}
   \def\LocalLinkTextColor{\LinkTextColor}
   \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi
   % plus=true por enlace
@@ -684,7 +684,7 @@
   \pgfmathsetmacro{\FFLblAbs}{abs(\FFLblInt)}
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}
   % Color por enlace (opcional)
-  \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}
+  \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}
   \def\LocalLinkTextColor{\LinkTextColor}
   \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi
   % plus=true por enlace
@@ -749,7 +749,7 @@
   \RecordBar{a3}
   \ganttbar[name=a4]{t4}{5}{9}  \ganttnewline
   \RecordBar{a4}
-  \ganttlink[link type=SSx, link label={SS t4→t3}, link label color=red]{a4}{a3}
+  \ganttlink[link type=SSx, link label={SS t4→t3}, lblcolor=red]{a4}{a3}
 \end{ganttchart}
 % SF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -767,7 +767,7 @@
   \RecordBar{a3s}
   \ganttbar[name=a4s]{t4}{5}{9}  \ganttnewline
   \RecordBar{a4s}
-  \ganttlink[link type=SFx, link label={SF t4→t3}, link label color=red]{a4s}{a3s}
+  \ganttlink[link type=SFx, link label={SF t4→t3}, lblcolor=red]{a4s}{a3s}
 \end{ganttchart}
 % FS ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -785,7 +785,7 @@
   \RecordBar{a3fs}
   \ganttbar[name=a4fs]{t4}{5}{9}  \ganttnewline
   \RecordBar{a4fs}
-  \ganttlink[link type=FSx, link label={FS t4→t3}, link label color=red]{a4fs}{a3fs}
+  \ganttlink[link type=FSx, link label={FS t4→t3}, lblcolor=red]{a4fs}{a3fs}
 \end{ganttchart}
 % FF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -803,7 +803,7 @@
   \RecordBar{a3f}
   \ganttbar[name=a4f]{t4}{5}{9}  \ganttnewline
   \RecordBar{a4f}
-  \ganttlink[link type=FFx, link label={FF t4→t3}, link label color=red]{a4f}{a3f}
+  \ganttlink[link type=FFx, link label={FF t4→t3}, lblcolor=red]{a4f}{a3f}
 \end{ganttchart}
 
 % Randomized-style intermedias (assorted patterns)
@@ -887,7 +887,7 @@
   \RecordBar{b3}
   \ganttbar[name=b4]{t4}{5}{9} \ganttnewline
   \RecordBar{b4}
-  \ganttlink[link type=SSx, link label={SS t4→t3}, link label color=red]{b4}{b3}
+  \ganttlink[link type=SSx, link label={SS t4→t3}, lblcolor=red]{b4}{b3}
 \end{ganttchart}
 % SF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -905,7 +905,7 @@
   \RecordBar{b3s}
   \ganttbar[name=b4s]{t4}{5}{9} \ganttnewline
   \RecordBar{b4s}
-  \ganttlink[link type=SFx, link label={SF t4→t3}, link label color=red]{b4s}{b3s}
+  \ganttlink[link type=SFx, link label={SF t4→t3}, lblcolor=red]{b4s}{b3s}
 \end{ganttchart}
 % FS ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -923,7 +923,7 @@
   \RecordBar{b3fs}
   \ganttbar[name=b4fs]{t4}{5}{9} \ganttnewline
   \RecordBar{b4fs}
-  \ganttlink[link type=FSx, link label={FS t4→t3}, link label color=red]{b4fs}{b3fs}
+  \ganttlink[link type=FSx, link label={FS t4→t3}, lblcolor=red]{b4fs}{b3fs}
 \end{ganttchart}
 % FF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -941,7 +941,7 @@
   \RecordBar{b3f}
   \ganttbar[name=b4f]{t4}{5}{9} \ganttnewline
   \RecordBar{b4f}
-  \ganttlink[link type=FFx, link label={FF t4→t3}, link label color=red]{b4f}{b3f}
+  \ganttlink[link type=FFx, link label={FF t4→t3}, lblcolor=red]{b4f}{b3f}
 \end{ganttchart}
 
 \clearpage
@@ -963,7 +963,7 @@
   \RecordBar{c3}
   \ganttbar[name=c4]{t4}{5}{9} \ganttnewline
   \RecordBar{c4}
-  \ganttlink[link type=SSx, link label={SS t4→t3}, link label color=red]{c4}{c3}
+  \ganttlink[link type=SSx, link label={SS t4→t3}, lblcolor=red]{c4}{c3}
 \end{ganttchart}
 % SF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -981,7 +981,7 @@
   \RecordBar{c3s}
   \ganttbar[name=c4s]{t4}{5}{9} \ganttnewline
   \RecordBar{c4s}
-  \ganttlink[link type=SFx, link label={SF t4→t3}, link label color=red]{c4s}{c3s}
+  \ganttlink[link type=SFx, link label={SF t4→t3}, lblcolor=red]{c4s}{c3s}
 \end{ganttchart}
 % FS ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -999,7 +999,7 @@
   \RecordBar{c3fs}
   \ganttbar[name=c4fs]{t4}{5}{9} \ganttnewline
   \RecordBar{c4fs}
-  \ganttlink[link type=FSx, link label={FS t4→t3}, link label color=red]{c4fs}{c3fs}
+  \ganttlink[link type=FSx, link label={FS t4→t3}, lblcolor=red]{c4fs}{c3fs}
 \end{ganttchart}
 % FF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1017,7 +1017,7 @@
   \RecordBar{c3f}
   \ganttbar[name=c4f]{t4}{5}{9} \ganttnewline
   \RecordBar{c4f}
-  \ganttlink[link type=FFx, link label={FF t4→t3}, link label color=red]{c4f}{c3f}
+  \ganttlink[link type=FFx, link label={FF t4→t3}, lblcolor=red]{c4f}{c3f}
 \end{ganttchart}
 
 \clearpage
@@ -1035,7 +1035,7 @@
   \gantttitle{Caso D — SS t4→t3}{12} \ganttnewline
   \ganttbar[name=d3]{t3}{7}{8} \ganttnewline
   \ganttbar[name=d4]{t4}{5}{9} \ganttnewline
-  \ganttlink[link type=SSx, link label={SS t4→t3}, link label color=red]{d4}{d3}
+  \ganttlink[link type=SSx, link label={SS t4→t3}, lblcolor=red]{d4}{d3}
 \end{ganttchart}
 % SF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1049,7 +1049,7 @@
   \gantttitle{Caso D — SF t4→t3}{12} \ganttnewline
   \ganttbar[name=d3s]{t3}{7}{8} \ganttnewline
   \ganttbar[name=d4s]{t4}{5}{9} \ganttnewline
-  \ganttlink[link type=SFx, link label={SF t4→t3}, link label color=red]{d4s}{d3s}
+  \ganttlink[link type=SFx, link label={SF t4→t3}, lblcolor=red]{d4s}{d3s}
 \end{ganttchart}
 % FS ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1063,7 +1063,7 @@
   \gantttitle{Caso D — FS t4→t3}{12} \ganttnewline
   \ganttbar[name=d3fs]{t3}{7}{8} \ganttnewline
   \ganttbar[name=d4fs]{t4}{5}{9} \ganttnewline
-  \ganttlink[link type=FSx, link label={FS t4→t3}, link label color=red]{d4fs}{d3fs}
+  \ganttlink[link type=FSx, link label={FS t4→t3}, lblcolor=red]{d4fs}{d3fs}
 \end{ganttchart}
 % FF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1077,7 +1077,7 @@
   \gantttitle{Caso D — FF t4→t3}{12} \ganttnewline
   \ganttbar[name=d3f]{t3}{7}{8} \ganttnewline
   \ganttbar[name=d4f]{t4}{5}{9} \ganttnewline
-  \ganttlink[link type=FFx, link label={FF t4→t3}, link label color=red]{d4f}{d3f}
+  \ganttlink[link type=FFx, link label={FF t4→t3}, lblcolor=red]{d4f}{d3f}
 \end{ganttchart}
 
 \clearpage
@@ -1095,7 +1095,7 @@
   \gantttitle{Caso E — SS t4→t3}{12} \ganttnewline
   \ganttbar[name=e3]{t3}{7}{11} \ganttnewline
   \ganttbar[name=e4]{t4}{5}{9}  \ganttnewline
-  \ganttlink[link type=SSx, link label={SS t4→t3}, link label color=red]{e4}{e3}
+  \ganttlink[link type=SSx, link label={SS t4→t3}, lblcolor=red]{e4}{e3}
 \end{ganttchart}
 % SF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1109,7 +1109,7 @@
   \gantttitle{Caso E — SF t4→t3}{12} \ganttnewline
   \ganttbar[name=e3s]{t3}{7}{11} \ganttnewline
   \ganttbar[name=e4s]{t4}{5}{9}  \ganttnewline
-  \ganttlink[link type=SFx, link label={SF t4→t3}, link label color=red]{e4s}{e3s}
+  \ganttlink[link type=SFx, link label={SF t4→t3}, lblcolor=red]{e4s}{e3s}
 \end{ganttchart}
 % FS ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1123,7 +1123,7 @@
   \gantttitle{Caso E — FS t4→t3}{12} \ganttnewline
   \ganttbar[name=e3fs]{t3}{7}{11} \ganttnewline
   \ganttbar[name=e4fs]{t4}{5}{9}  \ganttnewline
-  \ganttlink[link type=FSx, link label={FS t4→t3}, link label color=red]{e4fs}{e3fs}
+  \ganttlink[link type=FSx, link label={FS t4→t3}, lblcolor=red]{e4fs}{e3fs}
 \end{ganttchart}
 % FF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1137,7 +1137,7 @@
   \gantttitle{Caso E — FF t4→t3}{12} \ganttnewline
   \ganttbar[name=e3f]{t3}{7}{11} \ganttnewline
   \ganttbar[name=e4f]{t4}{5}{9}  \ganttnewline
-  \ganttlink[link type=FFx, link label={FF t4→t3}, link label color=red]{e4f}{e3f}
+  \ganttlink[link type=FFx, link label={FF t4→t3}, lblcolor=red]{e4f}{e3f}
 \end{ganttchart}
 
 \clearpage
@@ -1155,7 +1155,7 @@
   \gantttitle{Caso F — SS t4→t3}{12} \ganttnewline
   \ganttbar[name=f3]{t3}{10}{12} \ganttnewline
   \ganttbar[name=f4]{t4}{5}{9}   \ganttnewline
-  \ganttlink[link type=SSx, link label={SS t4→t3}, link label color=red]{f4}{f3}
+  \ganttlink[link type=SSx, link label={SS t4→t3}, lblcolor=red]{f4}{f3}
 \end{ganttchart}
 % SF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1169,7 +1169,7 @@
   \gantttitle{Caso F — SF t4→t3}{12} \ganttnewline
   \ganttbar[name=f3s]{t3}{10}{12} \ganttnewline
   \ganttbar[name=f4s]{t4}{5}{9}   \ganttnewline
-  \ganttlink[link type=SFx, link label={SF t4→t3}, link label color=red]{f4s}{f3s}
+  \ganttlink[link type=SFx, link label={SF t4→t3}, lblcolor=red]{f4s}{f3s}
 \end{ganttchart}
 % FS ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1183,7 +1183,7 @@
   \gantttitle{Caso F — FS t4→t3}{12} \ganttnewline
   \ganttbar[name=f3fs]{t3}{10}{12} \ganttnewline
   \ganttbar[name=f4fs]{t4}{5}{9}   \ganttnewline
-  \ganttlink[link type=FSx, link label={FS t4→t3}, link label color=red]{f4fs}{f3fs}
+  \ganttlink[link type=FSx, link label={FS t4→t3}, lblcolor=red]{f4fs}{f3fs}
 \end{ganttchart}
 % FF ida
 \begin{ganttchart}[vgrid,hgrid,link bulge=0.8,link label font=\scriptsize\bfseries\color{purple}]{1}{12}
@@ -1197,7 +1197,7 @@
   \gantttitle{Caso F — FF t4→t3}{12} \ganttnewline
   \ganttbar[name=f3f]{t3}{10}{12} \ganttnewline
   \ganttbar[name=f4f]{t4}{5}{9}   \ganttnewline
-  \ganttlink[link type=FFx, link label={FF t4→t3}, link label color=red]{f4f}{f3f}
+  \ganttlink[link type=FFx, link label={FF t4→t3}, lblcolor=red]{f4f}{f3f}
 \end{ganttchart}
 
 % Intermedias — ejemplos adicionales
@@ -1228,7 +1228,7 @@
   \pgfmathsetlengthmacro{\LocalExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}
   \pgfextractx{\tempLen}{\pgfpointanchor{j4}{east}}\addtolength{\tempLen}{\LocalOffset}\addtolength{\tempLen}{\LocalExtra}
   \edef\SFRforce{\the\tempLen}
-  \ganttlink[link type=SFx, link label={SF t5→t1}, link label color=red, link sf right=\SFRforce]{j5}{j1}
+  \ganttlink[link type=SFx, link label={SF t5→t1}, lblcolor=red, link sf right=\SFRforce]{j5}{j1}
 \end{ganttchart}
 
 % FS con intermedias: t1→t5 (t2,t3,t4 entre medio)
@@ -1257,6 +1257,9 @@
   \ganttbar[name=l4]{t4}{10}{12} \ganttnewline
   \ganttbar[name=l5]{t5}{12}{15} \ganttnewline
   \typeout{CHART Intermedias FS vuelta}
-  \ganttlink[link type=FSx, link label={FS t5→t1}, link label color=red]{l5}{l1}
+  \ganttlink[link type=FSx, link label={FS t5→t1}, lblcolor=red]{l5}{l1}
 \end{ganttchart}
+
+\begin{ganttchart}{1}{20}\gantttitle{C5 SFx t1→t2}{20} \\\ganttbar[name=c5a6]{t1}{12}{16} \\\ganttbar[name=c5b6]{t2}{5}{9} \\lblcolor=red]{c5a6}{c5b6}\end{ganttchart}
+
 \end{document}

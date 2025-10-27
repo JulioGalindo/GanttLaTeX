@@ -50,3 +50,9 @@ Icon?
 *.swp
 *.swo
 ~$*
+
+# ChatGPT daemon
+.chatgpt_daemon.pid
+chatgpt_changes.patch
+tmp_chatgpt/
+*.error

@@ -1,5 +1,5 @@
 \documentclass{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0in]{geometry}
 \usepackage{pgfgantt}
 \usepackage{gantt}
 \usepackage{xcolor}
@@ -9,6 +9,7 @@
 \section*{simple\_test: Dos actividades (t1, t2)}
 \ganttset{vgrid,hgrid,bar height=.6,link bulge=0.7}
 \ShowLinkNumbersfalse
+%\ganttset{link debug=true}
 
 % Case 1: t1 before start of t2 (t1 ends before t2 starts)
 \subsection*{Caso 1: t1 [3,6], t2 [10,14]}
@@ -17,99 +18,111 @@
   \gantttitle{C1 SS t1→t2}{18} \\
   \ganttbar[name=c1a]{t1}{3}{6} \\
   \ganttbar[name=c1b]{t2}{10}{14} \\
-  \ganttlink[link type=SS, link label color=blue, link label show=true]{c1a}{c1b}
+  \ganttlink[link type=SS, lblcolor=blue]{c1a}{c1b}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SF t1→t2}{18} \\
   \ganttbar[name=c1a2]{t1}{3}{6} \\
   \ganttbar[name=c1b2]{t2}{10}{14} \\
-  \ganttlink[link type=SF, link label color=blue, link label show=true]{c1a2}{c1b2}
+  \ganttlink[link type=SF, lblcolor=blue]{c1a2}{c1b2}
 \end{ganttchart}
+
+
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FS t1→t2}{18} \\
   \ganttbar[name=c1a3]{t1}{3}{6} \\
   \ganttbar[name=c1b3]{t2}{10}{14} \\
-  \ganttlink[link type=FS, link label color=blue, link label show=true]{c1a3}{c1b3}
+  \ganttlink[link type=FS, lblcolor=blue]{c1a3}{c1b3}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FF t1→t2}{18} \\
   \ganttbar[name=c1a4]{t1}{3}{6} \\
   \ganttbar[name=c1b4]{t2}{10}{14} \\
-  \ganttlink[link type=FF, link label color=blue, link label show=true]{c1a4}{c1b4}
+  \ganttlink[link type=FF, lblcolor=blue]{c1a4}{c1b4}
 \end{ganttchart}
+
+
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SSx t1→t2}{18} \\
   \ganttbar[name=c1a5]{t1}{3}{6} \\
   \ganttbar[name=c1b5]{t2}{10}{14} \\
-  \ganttlink[link type=SSx, link label color=blue, link label show=true]{c1a5}{c1b5}
+  \ganttlink[link type=SSx, lblcolor=blue]{c1a5}{c1b5}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SFx t1→t2}{18} \\
   \ganttbar[name=c1a6]{t1}{3}{6} \\
   \ganttbar[name=c1b6]{t2}{10}{14} \\
-  \ganttlink[link type=SFx, link label color=blue, link label show=true]{c1a6}{c1b6}
+  \ganttlink[link type=SFx, lblcolor=blue]{c1a6}{c1b6}
 \end{ganttchart}
+
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FSx t1→t2}{18} \\
   \ganttbar[name=c1a7]{t1}{3}{6} \\
   \ganttbar[name=c1b7]{t2}{10}{14} \\
-  \ganttlink[link type=FSx, link label color=blue, link label show=true]{c1a7}{c1b7}
+  \ganttlink[link type=FSx, lblcolor=blue]{c1a7}{c1b7}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FFx t1→t2}{18} \\
   \ganttbar[name=c1a8]{t1}{3}{6} \\
   \ganttbar[name=c1b8]{t2}{10}{14} \\
-  \ganttlink[link type=FFx, link label color=blue, link label show=true]{c1a8}{c1b8}
+  \ganttlink[link type=FFx, lblcolor=blue]{c1a8}{c1b8}
 \end{ganttchart}
+
 % Reverse (t2 -> t1)
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SS t2→t1}{18} \\
   \ganttbar[name=c1r1]{t1}{3}{6} \\
   \ganttbar[name=c1r2]{t2}{10}{14} \\
-  \ganttlink[link type=SS, link label color=red, link label show=true]{c1r2}{c1r1}
+  \ganttlink[link type=SS, lblcolor=red]{c1r2}{c1r1}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SF t2→t1}{18} \\
-  \ganttbar[name=c1r3]{t1}{3}{6} \\
-  \ganttbar[name=c1r4]{t2}{10}{14} \\
-  \ganttlink[link type=SF, link label color=red, link label show=true]{c1r4}{c1r3}
+  \ganttbar[name=c1r3]{t1}{3}{8} \\
+  \ganttbar[name=c1r4]{t2}{8}{14} \\
+  \ganttlink[link type=SF, lblcolor=red]{c1r4}{c1r3}
 \end{ganttchart}
+
+
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FS t2→t1}{18} \\
   \ganttbar[name=c1r5]{t1}{3}{6} \\
   \ganttbar[name=c1r6]{t2}{10}{14} \\
-  \ganttlink[link type=FS, link label color=red, link label show=true]{c1r6}{c1r5}
+  \ganttlink[link type=FS, lblcolor=red]{c1r6}{c1r5}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FF t2→t1}{18} \\
   \ganttbar[name=c1r7]{t1}{3}{6} \\
   \ganttbar[name=c1r8]{t2}{10}{14} \\
-  \ganttlink[link type=FF, link label color=red, link label show=true]{c1r8}{c1r7}
+  \ganttlink[link type=FF, lblcolor=red]{c1r8}{c1r7}
 \end{ganttchart}
+
+
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SSx t2→t1}{18} \\
   \ganttbar[name=c1r9]{t1}{3}{6} \\
   \ganttbar[name=c1r10]{t2}{10}{14} \\
-  \ganttlink[link type=SSx, link label color=red, link label show=true]{c1r10}{c1r9}
+  \ganttlink[link type=SSx, lblcolor=red]{c1r10}{c1r9}
 \end{ganttchart}
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 SFx t2→t1}{18} \\
   \ganttbar[name=c1r11]{t1}{3}{6} \\
-  \ganttbar[name=c1r12]{t2}{10}{14} \\
-  \ganttlink[link type=SFx, link label color=red, link label show=true]{c1r12}{c1r11}
+  \ganttbar[name=c1r12]{t2}{11}{14} \\
+  \ganttlink[link type=SFx, lblcolor=red]{c1r12}{c1r11}
 \end{ganttchart}
+
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FSx t2→t1}{18} \\
   \ganttbar[name=c1r13]{t1}{3}{6} \\
   \ganttbar[name=c1r14]{t2}{10}{14} \\
-  \ganttlink[link type=FSx, link label color=red, link label show=true]{c1r14}{c1r13}
-\end{ganttchart}
+  \ganttlink[link type=FSx, lblcolor=red]{c1r14}{c1r13}
+\end{ganttchart} %hasta aca
 \begin{ganttchart}{1}{18}
   \gantttitle{C1 FFx t2→t1}{18} \\
   \ganttbar[name=c1r15]{t1}{3}{6} \\
   \ganttbar[name=c1r16]{t2}{10}{14} \\
-  \ganttlink[link type=FFx, link label color=red, link label show=true]{c1r16}{c1r15}
+  \ganttlink[link type=FFx, lblcolor=red]{c1r16}{c1r15}
 \end{ganttchart}
+
 
 % Case 2: t1 starts before and ends inside t2
 \clearpage
@@ -117,86 +130,117 @@
 % Forward
 \begin{ganttchart}{1}{18}\gantttitle{C2 SS t1→t2}{18} \\\ganttbar[name=c2a]{t1}{3}{8} \\\ganttbar[name=c2b]{t2}{5}{14} \\\ganttlink[link type=SS, link label color=red]{c2a}{c2b}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 SF t1→t2}{18} \\\ganttbar[name=c2a2]{t1}{3}{8} \\\ganttbar[name=c2b2]{t2}{5}{14} \\\ganttlink[link type=SF, link label color=red]{c2a2}{c2b2}\end{ganttchart}
+
 \begin{ganttchart}{1}{18}\gantttitle{C2 FS t1→t2}{18} \\\ganttbar[name=c2a3]{t1}{3}{8} \\\ganttbar[name=c2b3]{t2}{5}{14} \\\ganttlink[link type=FS, link label color=red]{c2a3}{c2b3}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 FF t1→t2}{18} \\\ganttbar[name=c2a4]{t1}{3}{8} \\\ganttbar[name=c2b4]{t2}{5}{14} \\\ganttlink[link type=FF, link label color=red]{c2a4}{c2b4}\end{ganttchart}
+
 \begin{ganttchart}{1}{18}\gantttitle{C2 SSx t1→t2}{18} \\\ganttbar[name=c2a5]{t1}{3}{8} \\\ganttbar[name=c2b5]{t2}{5}{14} \\\ganttlink[link type=SSx, link label color=red]{c2a5}{c2b5}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 SFx t1→t2}{18} \\\ganttbar[name=c2a6]{t1}{3}{8} \\\ganttbar[name=c2b6]{t2}{5}{14} \\\ganttlink[link type=SFx, link label color=red]{c2a6}{c2b6}\end{ganttchart}
+
 \begin{ganttchart}{1}{18}\gantttitle{C2 FSx t1→t2}{18} \\\ganttbar[name=c2a7]{t1}{3}{8} \\\ganttbar[name=c2b7]{t2}{5}{14} \\\ganttlink[link type=FSx, link label color=red]{c2a7}{c2b7}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 FFx t1→t2}{18} \\\ganttbar[name=c2a8]{t1}{3}{8} \\\ganttbar[name=c2b8]{t2}{5}{14} \\\ganttlink[link type=FFx, link label color=red]{c2a8}{c2b8}\end{ganttchart}
+
 % Reverse
 \begin{ganttchart}{1}{18}\gantttitle{C2 SS t2→t1}{18} \\\ganttbar[name=c2r1]{t1}{3}{8} \\\ganttbar[name=c2r2]{t2}{5}{14} \\\ganttlink[link type=SS, link label color=red]{c2r2}{c2r1}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 SF t2→t1}{18} \\\ganttbar[name=c2r3]{t1}{3}{8} \\\ganttbar[name=c2r4]{t2}{5}{14} \\\ganttlink[link type=SF, link label color=red]{c2r4}{c2r3}\end{ganttchart}
+
 \begin{ganttchart}{1}{18}\gantttitle{C2 FS t2→t1}{18} \\\ganttbar[name=c2r5]{t1}{3}{8} \\\ganttbar[name=c2r6]{t2}{5}{14} \\\ganttlink[link type=FS, link label color=red]{c2r6}{c2r5}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 FF t2→t1}{18} \\\ganttbar[name=c2r7]{t1}{3}{8} \\\ganttbar[name=c2r8]{t2}{5}{14} \\\ganttlink[link type=FF, link label color=red]{c2r8}{c2r7}\end{ganttchart}
+
 \begin{ganttchart}{1}{18}\gantttitle{C2 SSx t2→t1}{18} \\\ganttbar[name=c2r9]{t1}{3}{8} \\\ganttbar[name=c2r10]{t2}{5}{14} \\\ganttlink[link type=SSx, link label color=red]{c2r10}{c2r9}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 SFx t2→t1}{18} \\\ganttbar[name=c2r11]{t1}{3}{8} \\\ganttbar[name=c2r12]{t2}{5}{14} \\\ganttlink[link type=SFx, link label color=red]{c2r12}{c2r11}\end{ganttchart}
+
 \begin{ganttchart}{1}{18}\gantttitle{C2 FSx t2→t1}{18} \\\ganttbar[name=c2r13]{t1}{3}{8} \\\ganttbar[name=c2r14]{t2}{5}{14} \\\ganttlink[link type=FSx, link label color=red]{c2r14}{c2r13}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C2 FFx t2→t1}{18} \\\ganttbar[name=c2r15]{t1}{3}{8} \\\ganttbar[name=c2r16]{t2}{5}{14} \\\ganttlink[link type=FFx, link label color=red]{c2r16}{c2r15}\end{ganttchart}
 
 % Case 3: t1 spans across t2 (starts before, ends after)
 \clearpage
 \subsection*{Caso 3: t1 [3,16], t2 [6,12]}
+
 % Forward
 \begin{ganttchart}{1}{20}\gantttitle{C3 SS t1→t2}{20} \\\ganttbar[name=c3a]{t1}{3}{16} \\\ganttbar[name=c3b]{t2}{6}{12} \\\ganttlink[link type=SS, link label color=red]{c3a}{c3b}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 SF t1→t2}{20} \\\ganttbar[name=c3a2]{t1}{3}{16} \\\ganttbar[name=c3b2]{t2}{6}{12} \\\ganttlink[link type=SF, link label color=red]{c3a2}{c3b2}\end{ganttchart}
+
 \begin{ganttchart}{1}{20}\gantttitle{C3 FS t1→t2}{20} \\\ganttbar[name=c3a3]{t1}{3}{16} \\\ganttbar[name=c3b3]{t2}{6}{12} \\\ganttlink[link type=FS, link label color=red]{c3a3}{c3b3}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 FF t1→t2}{20} \\\ganttbar[name=c3a4]{t1}{3}{16} \\\ganttbar[name=c3b4]{t2}{6}{12} \\\ganttlink[link type=FF, link label color=red]{c3a4}{c3b4}\end{ganttchart}
+
 \begin{ganttchart}{1}{20}\gantttitle{C3 SSx t1→t2}{20} \\\ganttbar[name=c3a5]{t1}{3}{16} \\\ganttbar[name=c3b5]{t2}{6}{12} \\\ganttlink[link type=SSx, link label color=red]{c3a5}{c3b5}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 SFx t1→t2}{20} \\\ganttbar[name=c3a6]{t1}{3}{16} \\\ganttbar[name=c3b6]{t2}{6}{12} \\\ganttlink[link type=SFx, link label color=red]{c3a6}{c3b6}\end{ganttchart}
+
 \begin{ganttchart}{1}{20}\gantttitle{C3 FSx t1→t2}{20} \\\ganttbar[name=c3a7]{t1}{3}{16} \\\ganttbar[name=c3b7]{t2}{6}{12} \\\ganttlink[link type=FSx, link label color=red]{c3a7}{c3b7}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 FFx t1→t2}{20} \\\ganttbar[name=c3a8]{t1}{3}{16} \\\ganttbar[name=c3b8]{t2}{6}{12} \\\ganttlink[link type=FFx, link label color=red]{c3a8}{c3b8}\end{ganttchart}
+
 % Reverse
 \begin{ganttchart}{1}{20}\gantttitle{C3 SS t2→t1}{20} \\\ganttbar[name=c3r1]{t1}{3}{16} \\\ganttbar[name=c3r2]{t2}{6}{12} \\\ganttlink[link type=SS, link label color=red]{c3r2}{c3r1}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 SF t2→t1}{20} \\\ganttbar[name=c3r3]{t1}{3}{16} \\\ganttbar[name=c3r4]{t2}{6}{12} \\\ganttlink[link type=SF, link label color=red]{c3r4}{c3r3}\end{ganttchart}
+
 \begin{ganttchart}{1}{20}\gantttitle{C3 FS t2→t1}{20} \\\ganttbar[name=c3r5]{t1}{3}{16} \\\ganttbar[name=c3r6]{t2}{6}{12} \\\ganttlink[link type=FS, link label color=red]{c3r6}{c3r5}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 FF t2→t1}{20} \\\ganttbar[name=c3r7]{t1}{3}{16} \\\ganttbar[name=c3r8]{t2}{6}{12} \\\ganttlink[link type=FF, link label color=red]{c3r8}{c3r7}\end{ganttchart}
+
 \begin{ganttchart}{1}{20}\gantttitle{C3 SSx t2→t1}{20} \\\ganttbar[name=c3r9]{t1}{3}{16} \\\ganttbar[name=c3r10]{t2}{6}{12} \\\ganttlink[link type=SSx, link label color=red]{c3r10}{c3r9}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 SFx t2→t1}{20} \\\ganttbar[name=c3r11]{t1}{3}{16} \\\ganttbar[name=c3r12]{t2}{6}{12} \\\ganttlink[link type=SFx, link label color=red]{c3r12}{c3r11}\end{ganttchart}
+
 \begin{ganttchart}{1}{20}\gantttitle{C3 FSx t2→t1}{20} \\\ganttbar[name=c3r13]{t1}{3}{16} \\\ganttbar[name=c3r14]{t2}{6}{12} \\\ganttlink[link type=FSx, link label color=red]{c3r14}{c3r13}\end{ganttchart}
 \begin{ganttchart}{1}{20}\gantttitle{C3 FFx t2→t1}{20} \\\ganttbar[name=c3r15]{t1}{3}{16} \\\ganttbar[name=c3r16]{t2}{6}{12} \\\ganttlink[link type=FFx, link label color=red]{c3r16}{c3r15}\end{ganttchart}
 
 % Case 4: t1 starts within t2 and ends before t2 ends
 \clearpage
 \subsection*{Caso 4: t1 [8,10], t2 [5,14]}
+
 % Forward
 \begin{ganttchart}{1}{18}\gantttitle{C4 SS t1→t2}{18} \\\ganttbar[name=c4a]{t1}{8}{10} \\\ganttbar[name=c4b]{t2}{5}{14} \\\ganttlink[link type=SS, link label color=red]{c4a}{c4b}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C4 SF t1→t2}{18} \\\ganttbar[name=c4a2]{t1}{8}{10} \\\ganttbar[name=c4b2]{t2}{5}{14} \\\ganttlink[link type=SF, link label color=red]{c4a2}{c4b2}\end{ganttchart}
+
 \begin{ganttchart}{1}{18}\gantttitle{C4 FS t1→t2}{18} \\\ganttbar[name=c4a3]{t1}{8}{10} \\\ganttbar[name=c4b3]{t2}{5}{14} \\\ganttlink[link type=FS, link label color=red]{c4a3}{c4b3}\end{ganttchart}
 \begin{ganttchart}{1}{18}\gantttitle{C4 FF t1→t2}{18} \\\ganttbar[name=c4a4]{t1}{8}{10} \\\ganttbar[name=c4b4]{t2}{5}{14} \\\ganttlink[link type=FF, link label color=red]{c4a4}{c4b4}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 SSx t1→t2}{18} \\\ganttbar[name=c4a5]{t1}{8}{10} \\\ganttbar[name=c4b5]{t2}{5}{14} \\\ganttlink[link type=SSx, link label color=red]{c4a5}{c4b5}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 SFx t1→t2}{18} \\\ganttbar[name=c4a6]{t1}{8}{10} \\\ganttbar[name=c4b6]{t2}{5}{14} \\\ganttlink[link type=SFx, link label color=red]{c4a6}{c4b6}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 FSx t1→t2}{18} \\\ganttbar[name=c4a7]{t1}{8}{10} \\\ganttbar[name=c4b7]{t2}{5}{14} \\\ganttlink[link type=FSx, link label color=red]{c4a7}{c4b7}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 FFx t1→t2}{18} \\\ganttbar[name=c4a8]{t1}{8}{10} \\\ganttbar[name=c4b8]{t2}{5}{14} \\\ganttlink[link type=FFx, link label color=red]{c4a8}{c4b8}\end{ganttchart}
+
+\begin{ganttchart}{1}{18}\gantttitle{C4 SSx t1→t2}{18} \\\ganttbar[name=c4a5]{t1}{8}{10} \\\ganttbar[name=c4b5]{t2}{5}{14} \\\ganttlink[link type=SSx, lblcolor=red]{c4a5}{c4b5}\end{ganttchart}
+\begin{ganttchart}{1}{18}\gantttitle{C4 SFx t1→t2}{18} \\\ganttbar[name=c4a6]{t1}{8}{10} \\\ganttbar[name=c4b6]{t2}{5}{14} \\\ganttlink[link type=SFx, lblcolor=red]{c4a6}{c4b6}\end{ganttchart}
+
+\begin{ganttchart}{1}{18}\gantttitle{C4 FSx t1→t2}{18} \\\ganttbar[name=c4a7]{t1}{8}{10} \\\ganttbar[name=c4b7]{t2}{5}{14} \\\ganttlink[link type=FSx, lblcolor=red]{c4a7}{c4b7}\end{ganttchart}
+\begin{ganttchart}{1}{18}\gantttitle{C4 FFx t1→t2}{18} \\\ganttbar[name=c4a8]{t1}{8}{10} \\\ganttbar[name=c4b8]{t2}{5}{14} \\\ganttlink[link type=FFx, lblcolor=red]{c4a8}{c4b8}\end{ganttchart}
+
 % Reverse
-\begin{ganttchart}{1}{18}\gantttitle{C4 SS t2→t1}{18} \\\ganttbar[name=c4r1]{t1}{8}{10} \\\ganttbar[name=c4r2]{t2}{5}{14} \\\ganttlink[link type=SS, link label color=red]{c4r2}{c4r1}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 SF t2→t1}{18} \\\ganttbar[name=c4r3]{t1}{8}{10} \\\ganttbar[name=c4r4]{t2}{5}{14} \\\ganttlink[link type=SF, link label color=red]{c4r4}{c4r3}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 FS t2→t1}{18} \\\ganttbar[name=c4r5]{t1}{8}{10} \\\ganttbar[name=c4r6]{t2}{5}{14} \\\ganttlink[link type=FS, link label color=red]{c4r6}{c4r5}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 FF t2→t1}{18} \\\ganttbar[name=c4r7]{t1}{8}{10} \\\ganttbar[name=c4r8]{t2}{5}{14} \\\ganttlink[link type=FF, link label color=red]{c4r8}{c4r7}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 SSx t2→t1}{18} \\\ganttbar[name=c4r9]{t1}{8}{10} \\\ganttbar[name=c4r10]{t2}{5}{14} \\\ganttlink[link type=SSx, link label color=red]{c4r10}{c4r9}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 SFx t2→t1}{18} \\\ganttbar[name=c4r11]{t1}{8}{10} \\\ganttbar[name=c4r12]{t2}{5}{14} \\\ganttlink[link type=SFx, link label color=red]{c4r12}{c4r11}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 FSx t2→t1}{18} \\\ganttbar[name=c4r13]{t1}{8}{10} \\\ganttbar[name=c4r14]{t2}{5}{14} \\\ganttlink[link type=FSx, link label color=red]{c4r14}{c4r13}\end{ganttchart}
-\begin{ganttchart}{1}{18}\gantttitle{C4 FFx t2→t1}{18} \\\ganttbar[name=c4r15]{t1}{8}{10} \\\ganttbar[name=c4r16]{t2}{5}{14} \\\ganttlink[link type=FFx, link label color=red]{c4r16}{c4r15}\end{ganttchart}
+\begin{ganttchart}{1}{18}\gantttitle{C4 SS t2→t1}{18} \\\ganttbar[name=c4r1]{t1}{8}{10} \\\ganttbar[name=c4r2]{t2}{5}{14} \\\ganttlink[link type=SS, lblcolor=red]{c4r2}{c4r1}\end{ganttchart}
+\begin{ganttchart}{1}{18}\gantttitle{C4 SF t2→t1}{18} \\\ganttbar[name=c4r3]{t1}{8}{10} \\\ganttbar[name=c4r4]{t2}{5}{14} \\\ganttlink[link type=SF, lblcolor=red]{c4r4}{c4r3}\end{ganttchart}
+
+\begin{ganttchart}{1}{18}\gantttitle{C4 FS t2→t1}{18} \\\ganttbar[name=c4r5]{t1}{8}{10} \\\ganttbar[name=c4r6]{t2}{5}{14} \\\ganttlink[link type=FS, lblcolor=red]{c4r6}{c4r5}\end{ganttchart}
+\begin{ganttchart}{1}{18}\gantttitle{C4 FF t2→t1}{18} \\\ganttbar[name=c4r7]{t1}{8}{10} \\\ganttbar[name=c4r8]{t2}{5}{14} \\\ganttlink[link type=FF, lblcolor=red]{c4r8}{c4r7}\end{ganttchart}
+
+\begin{ganttchart}{1}{18}\gantttitle{C4 SSx t2→t1}{18} \\\ganttbar[name=c4r9]{t1}{8}{10} \\\ganttbar[name=c4r10]{t2}{5}{14} \\\ganttlink[link type=SSx, lblcolor=red]{c4r10}{c4r9}\end{ganttchart}
+\begin{ganttchart}{1}{18}\gantttitle{C4 SFx t2→t1}{18} \\\ganttbar[name=c4r11]{t1}{8}{10} \\\ganttbar[name=c4r12]{t2}{5}{14} \\\ganttlink[link type=SFx, lblcolor=red]{c4r12}{c4r11}\end{ganttchart}
+
+\begin{ganttchart}{1}{18}\gantttitle{C4 FSx t2→t1}{18} \\\ganttbar[name=c4r13]{t1}{8}{10} \\\ganttbar[name=c4r14]{t2}{5}{14} \\\ganttlink[link type=FSx, lblcolor=red]{c4r14}{c4r13}\end{ganttchart}
+\begin{ganttchart}{1}{18}\gantttitle{C4 FFx t2→t1}{18} \\\ganttbar[name=c4r15]{t1}{8}{10} \\\ganttbar[name=c4r16]{t2}{5}{14} \\\ganttlink[link type=FFx, lblcolor=red]{c4r16}{c4r15}\end{ganttchart}
 
 % Case 5: t1 after t2 (t1 starts after t2 ends)
 \clearpage
 \subsection*{Caso 5: t1 [12,16], t2 [5,9]}
+
 % Forward
-\begin{ganttchart}{1}{20}\gantttitle{C5 SS t1→t2}{20} \\\ganttbar[name=c5a]{t1}{12}{16} \\\ganttbar[name=c5b]{t2}{5}{9} \\\ganttlink[link type=SS, link label color=red]{c5a}{c5b}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 SF t1→t2}{20} \\\ganttbar[name=c5a2]{t1}{12}{16} \\\ganttbar[name=c5b2]{t2}{5}{9} \\\ganttlink[link type=SF, link label color=red]{c5a2}{c5b2}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FS t1→t2}{20} \\\ganttbar[name=c5a3]{t1}{12}{16} \\\ganttbar[name=c5b3]{t2}{5}{9} \\\ganttlink[link type=FS, link label color=red]{c5a3}{c5b3}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FF t1→t2}{20} \\\ganttbar[name=c5a4]{t1}{12}{16} \\\ganttbar[name=c5b4]{t2}{5}{9} \\\ganttlink[link type=FF, link label color=red]{c5a4}{c5b4}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 SSx t1→t2}{20} \\\ganttbar[name=c5a5]{t1}{12}{16} \\\ganttbar[name=c5b5]{t2}{5}{9} \\\ganttlink[link type=SSx, link label color=red]{c5a5}{c5b5}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 SFx t1→t2}{20} \\\ganttbar[name=c5a6]{t1}{12}{16} \\\ganttbar[name=c5b6]{t2}{5}{9} \\\ganttlink[link type=SFx, link label color=red]{c5a6}{c5b6}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FSx t1→t2}{20} \\\ganttbar[name=c5a7]{t1}{12}{16} \\\ganttbar[name=c5b7]{t2}{5}{9} \\\ganttlink[link type=FSx, link label color=red]{c5a7}{c5b7}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FFx t1→t2}{20} \\\ganttbar[name=c5a8]{t1}{12}{16} \\\ganttbar[name=c5b8]{t2}{5}{9} \\\ganttlink[link type=FFx, link label color=red]{c5a8}{c5b8}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 SS t1→t2}{20} \\\ganttbar[name=c5a]{t1}{12}{16} \\\ganttbar[name=c5b]{t2}{5}{9} \\\ganttlink[link type=SS, lblcolor=red]{c5a}{c5b}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 SF t1→t2}{20} \\\ganttbar[name=c5a2]{t1}{12}{16} \\\ganttbar[name=c5b2]{t2}{5}{9} \\\ganttlink[link type=SF, lblcolor=red]{c5a2}{c5b2}\end{ganttchart}
+
+\begin{ganttchart}{1}{20}\gantttitle{C5 FS t1→t2}{20} \\\ganttbar[name=c5a3]{t1}{12}{16} \\\ganttbar[name=c5b3]{t2}{5}{9} \\\ganttlink[link type=FS, lblcolor=red]{c5a3}{c5b3}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 FF t1→t2}{20} \\\ganttbar[name=c5a4]{t1}{12}{16} \\\ganttbar[name=c5b4]{t2}{5}{9} \\\ganttlink[link type=FF, lblcolor=red]{c5a4}{c5b4}\end{ganttchart}
+
+\begin{ganttchart}{1}{20}\gantttitle{C5 SSx t1→t2}{20} \\\ganttbar[name=c5a5]{t1}{12}{16} \\\ganttbar[name=c5b5]{t2}{5}{9} \\\ganttlink[link type=SSx, lblcolor=red]{c5a5}{c5b5}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 SFx t1→t2}{20} \\\ganttbar[name=c5a6]{t1}{12}{16} \\\ganttbar[name=c5b6]{t2}{5}{9} \\\ganttlink[link type=SFx, lblcolor=red]{c5a6}{c5b6}\end{ganttchart}
+
+\begin{ganttchart}{1}{20}\gantttitle{C5 FSx t1→t2}{20} \\\ganttbar[name=c5a7]{t1}{12}{16} \\\ganttbar[name=c5b7]{t2}{5}{9} \\\ganttlink[link type=FSx, lblcolor=red]{c5a7}{c5b7}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 FFx t1→t2}{20} \\\ganttbar[name=c5a8]{t1}{12}{16} \\\ganttbar[name=c5b8]{t2}{5}{9} \\\ganttlink[link type=FFx, lblcolor=red]{c5a8}{c5b8}\end{ganttchart}
+
 % Reverse
-\begin{ganttchart}{1}{20}\gantttitle{C5 SS t2→t1}{20} \\\ganttbar[name=c5r1]{t1}{12}{16} \\\ganttbar[name=c5r2]{t2}{5}{9} \\\ganttlink[link type=SS, link label color=red]{c5r2}{c5r1}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 SF t2→t1}{20} \\\ganttbar[name=c5r3]{t1}{12}{16} \\\ganttbar[name=c5r4]{t2}{5}{9} \\\ganttlink[link type=SF, link label color=red]{c5r4}{c5r3}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FS t2→t1}{20} \\\ganttbar[name=c5r5]{t1}{12}{16} \\\ganttbar[name=c5r6]{t2}{5}{9} \\\ganttlink[link type=FS, link label color=red]{c5r6}{c5r5}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FF t2→t1}{20} \\\ganttbar[name=c5r7]{t1}{12}{16} \\\ganttbar[name=c5r8]{t2}{5}{9} \\\ganttlink[link type=FF, link label color=red]{c5r8}{c5r7}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 SSx t2→t1}{20} \\\ganttbar[name=c5r9]{t1}{12}{16} \\\ganttbar[name=c5r10]{t2}{5}{9} \\\ganttlink[link type=SSx, link label color=red]{c5r10}{c5r9}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 SFx t2→t1}{20} \\\ganttbar[name=c5r11]{t1}{12}{16} \\\ganttbar[name=c5r12]{t2}{5}{9} \\\ganttlink[link type=SFx, link label color=red]{c5r12}{c5r11}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FSx t2→t1}{20} \\\ganttbar[name=c5r13]{t1}{12}{16} \\\ganttbar[name=c5r14]{t2}{5}{9} \\\ganttlink[link type=FSx, link label color=red]{c5r14}{c5r13}\end{ganttchart}
-\begin{ganttchart}{1}{20}\gantttitle{C5 FFx t2→t1}{20} \\\ganttbar[name=c5r15]{t1}{12}{16} \\\ganttbar[name=c5r16]{t2}{5}{9} \\\ganttlink[link type=FFx, link label color=red]{c5r16}{c5r15}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 SS t2→t1}{20} \\\ganttbar[name=c5r1]{t1}{12}{16} \\\ganttbar[name=c5r2]{t2}{5}{9} \\\ganttlink[link type=SS, lblcolor=red]{c5r2}{c5r1}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 SF t2→t1}{20} \\\ganttbar[name=c5r3]{t1}{12}{16} \\\ganttbar[name=c5r4]{t2}{5}{9} \\\ganttlink[link type=SF, lblcolor=red]{c5r4}{c5r3}\end{ganttchart}
+
+\begin{ganttchart}{1}{20}\gantttitle{C5 FS t2→t1}{20} \\\ganttbar[name=c5r5]{t1}{12}{16} \\\ganttbar[name=c5r6]{t2}{5}{9} \\\ganttlink[link type=FS, lblcolor=red]{c5r6}{c5r5}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 FF t2→t1}{20} \\\ganttbar[name=c5r7]{t1}{12}{16} \\\ganttbar[name=c5r8]{t2}{5}{9} \\\ganttlink[link type=FF, lblcolor=red]{c5r8}{c5r7}\end{ganttchart}
+
+\begin{ganttchart}{1}{20}\gantttitle{C5 SSx t2→t1}{20} \\\ganttbar[name=c5r9]{t1}{12}{16} \\\ganttbar[name=c5r10]{t2}{5}{9} \\\ganttlink[link type=SSx, lblcolor=red]{c5r10}{c5r9}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 SFx t2→t1}{20} \\\ganttbar[name=c5r11]{t1}{12}{16} \\\ganttbar[name=c5r12]{t2}{5}{9} \\\ganttlink[link type=SFx, lblcolor=red]{c5r12}{c5r11}\end{ganttchart}
+
+\begin{ganttchart}{1}{20}\gantttitle{C5 FFx t2→t1}{20} \\\ganttbar[name=c5r13]{t1}{10}{16} \\\ganttbar[name=c5r14]{t2}{5}{9} \\\ganttlink[link type=FFx, lblcolor=red]{c5r14}{c5r13}\end{ganttchart}
+\begin{ganttchart}{1}{20}\gantttitle{C5 FS t2→t1}{20} \\\ganttbar[name=c5r13]{t1}{9}{16} \\\ganttbar[name=c5r14]{t2}{5}{9} \\\ganttlink[link type=FS, lblcolor=red]{c5r14}{c5r13}\end{ganttchart}
 
 \end{document}

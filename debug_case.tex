@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage[margin=0in]{geometry}
+\usepackage{pgfgantt}
+\usepackage{gantt}
+\usepackage{xcolor}
+\begin{document}
+% Dump key dimensions
+\typeout{xunit=\the\dimexpr\ganttvalueof{x unit}\relax}
+\typeout{sHorizLen=\the\sHorizLen}
+\typeout{LinkEnvExtraFactor=\LinkEnvExtraFactor}
+\typeout{EpsLen=\the\EpsLen}
+\typeout{MUnitLen=\the\MUnitLen}
+\ganttset{vgrid,hgrid,bar height=.6,link bulge=0.7, link debug=true}
+\begin{ganttchart}{1}{18}
+  \gantttitle{C1 SFx t2→t1}{18} \\
+  \ganttbar[name=c1r11]{t1}{3}{6} \\
+  \ganttbar[name=c1r12]{t2}{11}{14} \\
+  \ganttlink[link type=SFx, lblcolor=red]{c1r12}{c1r11}
+\end{ganttchart}
+\end{document}

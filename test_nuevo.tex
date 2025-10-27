@@ -25,7 +25,7 @@
   \gantttitle{SS: t1 \textrightarrow{} t2}{12} \\ 
   \ganttbar[name=ss1]{t1}{3}{8} \\
   \ganttbar[name=ss2]{t2}{5}{11} \\
-  \ganttlink[link type=SS, link label color=purple, link label plus=true]{ss1}{ss2}
+  \ganttlink[link type=SS, lblcolor=purple, link label plus=true]{ss1}{ss2}
 \end{ganttchart}
 
 \vspace{1.2em}
@@ -70,7 +70,7 @@
   \pgfmathsetlengthmacro{\LocalExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}
   \pgfextractx{\tempLen}{\pgfpointanchor{rsf2}{east}}\addtolength{\tempLen}{\LocalOffset}\addtolength{\tempLen}{\LocalExtra}
   \edef\SFRforce{\the\tempLen}
-  \ganttlink[link type=SF, link label color=blue, link sf right=\SFRforce]{rsf2}{rsf1}
+  \ganttlink[link type=SF, lblcolor=blue, link sf right=\SFRforce]{rsf2}{rsf1}
 \end{ganttchart}
 
 \vspace{1.2em}
@@ -85,7 +85,7 @@
   \pgfmathsetlengthmacro{\LocalExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}
   \pgfextractx{\tempLen}{\pgfpointanchor{rfs1}{west}}\addtolength{\tempLen}{-\LocalOffset}\addtolength{\tempLen}{-\LocalExtra}
   \edef\FSLforce{\the\tempLen}
-  \ganttlink[link type=FS, link label color=red, link fs left=\FSLforce]{rfs2}{rfs1}
+  \ganttlink[link type=FS, lblcolor=red, link fs left=\FSLforce]{rfs2}{rfs1}
 \end{ganttchart}
 
 \clearpage
@@ -97,7 +97,7 @@
   \ganttbar[name=sx2]{B}{14}{18} \\
   \ganttbar[name=sxi1]{I1}{8}{10} \\
   \ganttbar[name=sxi2]{I2}{11}{13} \\
-  \ganttlink[link type=SFx, link label color=purple]{sx1}{sx2}
+  \ganttlink[link type=SFx, lblcolor=purple]{sx1}{sx2}
 \end{ganttchart}
 
 \vspace{1.2em}
@@ -109,7 +109,7 @@
   \ganttbar[name=fx2]{B}{12}{16} \\
   \ganttbar[name=fxi1]{I1}{9}{11} \\
   \ganttbar[name=fxi2]{I2}{10}{12} \\
-  \ganttlink[link type=FSx, link label color=teal]{fx1}{fx2}
+  \ganttlink[link type=FSx, lblcolor=teal]{fx1}{fx2}
 \end{ganttchart}
 
 \end{document}

@@ -8,12 +8,14 @@
 \RequirePackage{etoolbox}
 
 % Geometry and options
-\newcommand{\sfHorizFactor}{0.9}
-\newcommand{\LinkEnvExtraFactor}{0.5}
+%\newcommand{\sfHorizFactor}{0.9}
+\newlength{\sHorizLen} \setlength{\sHorizLen}{1em}
+\newcommand{\LinkEnvExtraFactor}{0.0}
 \newlength{\LinkHVGap} \setlength{\LinkHVGap}{15pt}
 \newlength{\MUnitLen} \setlength{\MUnitLen}{0pt}\settowidth{\MUnitLen}{\scriptsize\bfseries m}
 \newcommand{\LinkGapM}{0.3}
 \newlength{\LinkLabelInnerSep} \setlength{\LinkLabelInnerSep}{1pt}
+\providecommand{\LinkLabelYShiftFactor}{0.6}
 \newlength{\LabelPadLen} \setlength{\LabelPadLen}{0.3em}
 \newlength{\LoutLen} \setlength{\LoutLen}{0pt}
 \newlength{\LinLen}  \setlength{\LinLen}{0pt}
@@ -22,8 +24,11 @@
 
 % Per-link keys
 \pgfkeys{/pgfgantt/.cd,
-  link label color/.initial=,
+  lblcolor/.initial=,
+  link label color/.style={lblcolor=#1},
   link label plus/.initial=,
+  link label yshift factor/.initial=,
+  link debug/.initial=,
   link label show/.initial=,
   link hv ref/.initial=,
   link hv gap/.initial=,
@@ -51,6 +56,9 @@
 \newlength{\LabelLeftX}\newlength{\LabelRightX}
 \newlength{\LabelWLen}
 \newlength{\EpsLen} \setlength{\EpsLen}{0.2em}
+\newlength{\LblMinEnd}
+% debug helpers
+\newlength{\DBGxA}\newlength{\DBGyA}\newlength{\DBGxB}\newlength{\DBGyB}
 
 % Auto-record bars
 \newtoks\GanttBarToks
@@ -66,55 +74,140 @@
 
 % Link types (simplified, robust)
 
-% SS: left rail
+% SS: HVH vs HVHVH with label-driven Lout/Lin and DirectionGuard
 \newganttlinktype{SS}{%
   \ganttsetstartanchor{west} \ganttsetendanchor{west}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
-  \pgfmathsetlengthmacro{\xBack}{\xLeft-\xOffsetBase}%
-  % ensure vertical not before target start (reverse case)
-  % measure starts and clamp only for reverse (source start > target start)
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
+  % 1) Medir etiqueta -> Lout/Lin
   \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
   \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
-  \setlength{\tempLen}{\xStartSrc}\setlength{\tempLenB}{\xStartTgt}%
-  \ifdim\tempLen>\tempLenB
-    \setlength{\tempLen}{\xBack}\setlength{\tempLenB}{\xStartTgt}%
-    \ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBack}{\xStartTgt}\fi%
-  \fi%
-  % vertical rail position
-  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}%
-  \setlength{\tempLen}{\LinkHVGap}%
-  \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi%
-  \setlength{\yHV}{\yUpper}%
-  \ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi%
-  \draw [/pgfgantt/link]
-    (\xLeft,\yUpper)--(\xBack,\yUpper)--(\xBack,\yLower)--(\xRight,\yLower);%
+  \setlength{\LoutLen}{\xOffsetBase}\setlength{\LinLen}{\xOffsetBase}% baseline
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
   \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
   \def\Yes{true}\def\No{false}%
   \ifx\LinkLblShowOpt\empty\relax\ifShowLinkNumbers\DoShowLabeltrue\fi\else\ifx\LinkLblShowOpt\Yes\DoShowLabeltrue\fi\fi%
   \ifDoShowLabel
-    \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
-    \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
     \pgfmathsetmacro{\SSPeriodsSigned}{(\xStartTgt/1pt - \xStartSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
     \pgfmathsetmacro{\SSPeriodsInt}{round(\SSPeriodsSigned)}%
     \pgfmathparse{ifthenelse(\SSPeriodsInt>=0,"+","-")}\let\SSSign\pgfmathresult%
     \pgfmathsetmacro{\SSPeriodsAbs}{abs(\SSPeriodsInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
-    \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
+    \def\LocalLinkTextColor{\LinkTextColor}%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
-    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
+    % medir ancho etiqueta en salida west (ancla east) invisible
+    \node[font=\scriptsize\bfseries, name=SSlab, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, opacity=0,
+          anchor=east, xshift=-\LinkGap] at (\xLeft,\yUpper)
+          {\LinkLabelText{\SSSign}{\pgfmathprintnumber{\SSPeriodsAbs}}};
+    \pgfextractx{\LabelRightX}{\pgfpointanchor{SSlab}{west}}\pgfextractx{\LabelLeftX}{\pgfpointanchor{SSlab}{east}}%
+    \setlength{\LabelWLen}{\LabelLeftX}\addtolength{\LabelWLen}{-\LabelRightX}
+    \setlength{\tempLen}{\LabelWLen}\addtolength{\tempLen}{\LabelPadLen}
+    \ifdim\tempLen>\LoutLen \setlength{\LoutLen}{\tempLen}\fi
+  \fi
+  % 2) Evaluar HVH vs 5 por separación (Lout+Lin)
+  % Existe Xv <= Xstart-Lout y Xv <= Xend-Lin -> HVH
+  \newif\ifUseHVH \UseHVHfalse
+  \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen} % Xstart-Lout
+  \setlength{\tempLenB}{\xStartTgt}\addtolength{\tempLenB}{-\LinLen} % Xend-Lin
+  \ifdim\tempLen<\tempLenB \setlength{\tempLenC}{\tempLen}\else\setlength{\tempLenC}{\tempLenB}\fi % min
+  \ifdim\tempLenC<\xStartSrc \UseHVHtrue\fi
+  % 3) yHV near/far para 5 tramos
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
+  \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi
+  \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+  \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi
+  \ifx\LocalHVRef\HVNear
+    \setlength{\yHV}{\yUpper}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+  \else
+    \setlength{\yHV}{\yLower}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+  \fi
+  % em-only: avoid x-unit based extras here
+  % (keep definition present but unused; we use \LabelPadLen instead)
+  %\pgfmathsetlengthmacro{\xEnvExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}%
+  % envelope across intermediates (left bound for SS)
+  \setlength{\yMin}{\yUpper}\setlength{\yMax}{\yLower}%
+  \ifdim\yMin>\yMax \setlength{\tempLen}{\yMin}\setlength{\yMin}{\yMax}\setlength{\yMax}{\tempLen}\fi%
+  \setlength{\xEnvMin}{\xStartSrc}%
+  \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##3<\xEnvMin \setlength{\xEnvMin}{##3}\fi \fi\fi} \the\GanttBarToks\endgroup
+  \pgfmathsetlengthmacro{\xEnvExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}%
+  % 3.5) Envolvente de barras intermedias: borde izquierdo
+  \setlength{\yMin}{\yUpper}\setlength{\yMax}{\yLower}%
+  \ifdim\yMin>\yMax \setlength{\tempLen}{\yMin}\setlength{\yMin}{\yMax}\setlength{\yMax}{\tempLen}\fi%
+  \setlength{\xEnvMin}{\xStartSrc}%
+  \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##3<\xEnvMin \setlength{\xEnvMin}{##3}\fi \fi\fi} \the\GanttBarToks\endgroup
+  \pgfmathsetlengthmacro{\xEnvExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}%
+  % 4) Dibujar según caso con DirectionGuard
+  \ifUseHVH
+    % vertical en Xv = min(Xstart-Lout, Xend-Lin)
+    \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen}
+    \setlength{\tempLenB}{\xStartTgt}\addtolength{\tempLenB}{-\LinLen}
+    \ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\else\pgfmathsetlengthmacro{\xMid}{\the\tempLenB}\fi
+    % Clamp vertical fuera de envolvente
+    \setlength{\tempLen}{\xEnvMin}\addtolength{\tempLen}{-\xOffsetBase}\ifdim\xMid>\tempLen \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\fi
+    % DirectionGuard (start west: xMid <= Xstart-Lout; end west: xMid <= Xend-Lin)
+    \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen}
+    \setlength{\tempLenB}{\xStartTgt}\addtolength{\tempLenB}{-\LinLen}
+    \ifdim\xMid>\tempLen \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\fi
+    \ifdim\xMid>\tempLenB \pgfmathsetlengthmacro{\xMid}{\the\tempLenB}\fi
+    \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \typeout{DBG SS HVH H1 (\the\DBGxA,\the\DBGyA)->(\xMid,\the\DBGyA)}
+      \typeout{DBG SS HVH V  (\xMid,\the\DBGyA)->(\xMid,\the\DBGyB)}
+      \typeout{DBG SS HVH H2 (\xMid,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
+  \else
+    % cinco tramos con barandales por Lout/Lin
+    \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen}
+    \pgfmathsetlengthmacro{\SSLeft}{\the\tempLen}
+    \setlength{\tempLen}{\xStartTgt}\addtolength{\tempLen}{-\LinLen}
+    \pgfmathsetlengthmacro{\SSRight}{\the\tempLen}
+    % Empujar riel derecho a la izquierda de la envolvente
+    \setlength{\tempLen}{\xEnvMin}\addtolength{\tempLen}{-\xOffsetBase}\ifdim\SSRight>\tempLen \pgfmathsetlengthmacro{\SSRight}{\the\tempLen}\fi
+    % DirectionGuard
+    \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen}
+    \ifdim\SSLeft>\tempLen \pgfmathsetlengthmacro{\SSLeft}{\the\tempLen}\fi
+    \setlength{\tempLen}{\xStartTgt}\addtolength{\tempLen}{-\LinLen}
+    \ifdim\SSRight>\tempLen \pgfmathsetlengthmacro{\SSRight}{\the\tempLen}\fi
+    \draw [/pgfgantt/link]
+      (\xLeft,\yUpper)--(\SSLeft,\yUpper)--(\SSLeft,\yHV)--(\SSRight,\yHV)--(\SSRight,\yLower)--(\xRight,\yLower);
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \typeout{DBG SS HVHVH H1 (\the\DBGxA,\the\DBGyA)->(\the\SSLeft,\the\DBGyA)}
+      \typeout{DBG SS HVHVH V1 (\the\SSLeft,\the\DBGyA)->(\the\SSLeft,\the\yHV)}
+      \typeout{DBG SS HVHVH H2 (\the\SSLeft,\the\yHV)->(\the\SSRight,\the\yHV)}
+      \typeout{DBG SS HVHVH V2 (\the\SSRight,\the\yHV)->(\the\SSRight,\the\DBGyB)}
+      \typeout{DBG SS HVHVH H3 (\the\SSRight,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
+  \fi
+  % Etiqueta visible (no re-toca quiebres)
+  \ifDoShowLabel
+    \pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+    \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+    \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+    \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
       {\LinkLabelText{\SSSign}{\pgfmathprintnumber{\SSPeriodsAbs}}};\fi}
 
 % SF: left then right (H-V-H-V-H) with optional override for right
 \newganttlinktype{SF}{%
   \ganttsetstartanchor{west} \ganttsetendanchor{east}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
   % measure endpoints
   \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
   \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
   % compute Lout/Lin driven by label
   \setlength{\LoutLen}{\xOffsetBase}\setlength{\LinLen}{\xOffsetBase}
+  % cap horizontal rails by available gap to avoid oversized H segments
+  \pgfmathsetlengthmacro{\GapLen}{\xStartSrc - \xFinishTgt}%
+  \pgfmathsetlengthmacro{\CapLen}{max(1em, 0.5*(abs(\GapLen) - 0.5*\xOffsetBase))}%
+  \ifdim\LoutLen>\CapLen \setlength{\LoutLen}{\CapLen}\fi%
+  \ifdim\LinLen>\CapLen \setlength{\LinLen}{\CapLen}\fi%
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
   \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
   \def\Yes{true}\def\No{false}%
@@ -124,8 +217,7 @@
     \pgfmathsetmacro{\SFPeriodsInt}{round(\SFPeriodsSigned)}%
     \pgfmathparse{ifthenelse(\SFPeriodsInt>=0,"+","-")}\let\SFSign\pgfmathresult%
     \pgfmathsetmacro{\SFPeriodsAbs}{abs(\SFPeriodsInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
-    \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
+    \def\LocalLinkTextColor{\LinkTextColor}%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
     \node[font=\scriptsize\bfseries, name=SFlab, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, opacity=0,
@@ -143,29 +235,84 @@
   % require start > end and |ΔX| >= Lout+Lin
   \setlength{\tempLenC}{\xStartSrc}\addtolength{\tempLenC}{-\xFinishTgt}
   \ifdim\tempLenC>0pt \ifdim\tempLen>\tempLenB \UseHVHtrue\fi\fi
+  % envelope (right bound) across intermediates
+  \setlength{\yMin}{\yUpper}\setlength{\yMax}{\yLower}%
+  \ifdim\yMin>\yMax \setlength{\tempLen}{\yMin}\setlength{\yMin}{\yMax}\setlength{\yMax}{\tempLen}\fi%
+  \setlength{\xEnvMin}{\xStartSrc}\setlength{\xEnvMax}{\xFinishTgt}%
+  \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##4>\xEnvMax \setlength{\xEnvMax}{##4}\fi \fi\fi} \the\GanttBarToks\endgroup
+  \pgfmathsetlengthmacro{\xEnvExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}%
   \ifUseHVH
     % single vertical at X = Xend + Lin
     \setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{\LinLen}
     \pgfmathsetlengthmacro{\xBreak}{\the\tempLen}
+    % clamp vertical right of envelope
+    \setlength{\tempLen}{\xEnvMax}\addtolength{\tempLen}{\xOffsetBase}\addtolength{\tempLen}{\xEnvExtra}\ifdim\xBreak<\tempLen \pgfmathsetlengthmacro{\xBreak}{\the\tempLen}\fi
+    % DirectionGuard (start west: <= Xstart-Lout; end east: >= Xend+Lin)
+    \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen}\ifdim\xBreak>\tempLen \pgfmathsetlengthmacro{\xBreak}{\the\tempLen}\fi
+    \setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{\LinLen}\ifdim\xBreak<\tempLen \pgfmathsetlengthmacro{\xBreak}{\the\tempLen}\fi
     \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xBreak,\yUpper)--(\xBreak,\yLower)--(\xRight,\yLower);
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \typeout{DBG SF HVH H1 (\the\DBGxA,\the\DBGyA)->(\xBreak,\the\DBGyA)}
+      \typeout{DBG SF HVH V  (\xBreak,\the\DBGyA)->(\xBreak,\the\DBGyB)}
+      \typeout{DBG SF HVH H2 (\xBreak,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
   \else
     % five segments with side rails enforced by Lout/Lin
+    % yHV near/far
+    \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
+    \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi
+    \ifx\LocalHVRef\HVNear
+      \setlength{\yHV}{\yUpper}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+    \else
+      \setlength{\yHV}{\yLower}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+    \fi
+    % envelope across intermediates (right bound for SF right rail)
+    \setlength{\yMin}{\yUpper}\setlength{\yMax}{\yLower}%
+    \ifdim\yMin>\yMax \setlength{\tempLen}{\yMin}\setlength{\yMin}{\yMax}\setlength{\yMax}{\tempLen}\fi%
+    \setlength{\xEnvMax}{\xFinishTgt}%
+    \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##4>\xEnvMax \setlength{\xEnvMax}{##4}\fi \fi\fi} \the\GanttBarToks\endgroup
+    \pgfmathsetlengthmacro{\xEnvExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}%
     \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen}
     \pgfmathsetlengthmacro{\xBreakLeft}{\the\tempLen}
     \setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{\LinLen}
     \pgfmathsetlengthmacro{\xBreakRight}{\the\tempLen}
+    % push right rail beyond envelope
+    \setlength{\tempLen}{\xEnvMax}\addtolength{\tempLen}{\xOffsetBase}\addtolength{\tempLen}{\xEnvExtra}\ifdim\xBreakRight<\tempLen \pgfmathsetlengthmacro{\xBreakRight}{\the\tempLen}\fi
+    % DirectionGuard
+    \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\LoutLen}\ifdim\xBreakLeft>\tempLen \pgfmathsetlengthmacro{\xBreakLeft}{\the\tempLen}\fi
+    \setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{\LinLen}\ifdim\xBreakRight<\tempLen \pgfmathsetlengthmacro{\xBreakRight}{\the\tempLen}\fi
     \draw [/pgfgantt/link]
       (\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \typeout{DBG SF HVHVH H1 (\the\DBGxA,\the\DBGyA)->(\xBreakLeft,\the\DBGyA)}
+      \typeout{DBG SF HVHVH V1 (\xBreakLeft,\the\DBGyA)->(\xBreakLeft,\the\yHV)}
+      \typeout{DBG SF HVHVH H2 (\xBreakLeft,\the\yHV)->(\xBreakRight,\the\yHV)}
+      \typeout{DBG SF HVHVH V2 (\xBreakRight,\the\yHV)->(\xBreakRight,\the\DBGyB)}
+      \typeout{DBG SF HVHVH H3 (\xBreakRight,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
   \fi
   % visible label if used
   \ifDoShowLabel
-    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
+    \pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+    \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+    \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+    \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
       {\LinkLabelText{\SFSign}{\pgfmathprintnumber{\SFPeriodsAbs}}};\fi}
 
 % FS: right then left (H-V-H-V-H) with optional override for left
 \newganttlinktype{FS}{%
   \ganttsetstartanchor{east} \ganttsetendanchor{west}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
   % measure endpoints
   \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
   \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
@@ -180,8 +327,7 @@
     \pgfmathsetmacro{\FSPeriodsInt}{round(\FSPeriodsSigned)}%
     \pgfmathparse{ifthenelse(\FSPeriodsInt>=0,"+","-")}\let\FSSign\pgfmathresult%
     \pgfmathsetmacro{\FSPeriodsAbs}{abs(\FSPeriodsInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
-    \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
+    \def\LocalLinkTextColor{\LinkTextColor}%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
     \node[font=\scriptsize\bfseries, name=FSlab, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, opacity=0,
@@ -203,57 +349,153 @@
     % single vertical at X = Xstart + Lout
     \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}
     \pgfmathsetlengthmacro{\xMid}{\the\tempLen}
+    % DirectionGuard (start east: >= Xstart+Lout; end west: <= Xend-Lin)
+    \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}\ifdim\xMid<\tempLen \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\fi
+    \setlength{\tempLen}{\xStartTgt}\addtolength{\tempLen}{-\LinLen}\ifdim\xMid>\tempLen \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\fi
     \draw [/pgfgantt/link] (\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \typeout{DBG FS HVH H1 (\the\DBGxA,\the\DBGyA)->(\xMid,\the\DBGyA)}
+      \typeout{DBG FS HVH V  (\xMid,\the\DBGyA)->(\xMid,\the\DBGyB)}
+      \typeout{DBG FS HVH H2 (\xMid,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
   \else
     % five segments with side rails enforced by Lout/Lin
+    % yHV near/far
+    \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
+    \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi
+    \ifx\LocalHVRef\HVNear
+      \setlength{\yHV}{\yUpper}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+    \else
+      \setlength{\yHV}{\yLower}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+    \fi
+    % envelope across intermediates (min/max)
+    \setlength{\yMin}{\yUpper}\setlength{\yMax}{\yLower}%
+    \ifdim\yMin>\yMax \setlength{\tempLen}{\yMin}\setlength{\yMin}{\yMax}\setlength{\yMax}{\tempLen}\fi%
+    \setlength{\xEnvMin}{\xStartTgt}\setlength{\xEnvMax}{\xFinishSrc}%
+    \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##3<\xEnvMin \setlength{\xEnvMin}{##3}\fi \ifdim ##4>\xEnvMax \setlength{\xEnvMax}{##4}\fi \fi\fi} \the\GanttBarToks\endgroup
     \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}
     \pgfmathsetlengthmacro{\FSRight}{\the\tempLen}
     \setlength{\tempLen}{\xStartTgt}\addtolength{\tempLen}{-\LinLen}
     \pgfmathsetlengthmacro{\FSLeft}{\the\tempLen}
+    % push right rail to the right of envelope
+    \setlength{\tempLen}{\xEnvMax}\addtolength{\tempLen}{\xOffsetBase}\ifdim\FSRight<\tempLen \pgfmathsetlengthmacro{\FSRight}{\the\tempLen}\fi
+    % DirectionGuard
+    \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}\ifdim\FSRight<\tempLen \pgfmathsetlengthmacro{\FSRight}{\the\tempLen}\fi
+    \setlength{\tempLen}{\xStartTgt}\addtolength{\tempLen}{-\LinLen}\ifdim\FSLeft>\tempLen \pgfmathsetlengthmacro{\FSLeft}{\the\tempLen}\fi
     \draw [/pgfgantt/link]
       (\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \typeout{DBG FS HVHVH H1 (\the\DBGxA,\the\DBGyA)->(\the\FSRight,\the\DBGyA)}
+      \typeout{DBG FS HVHVH V1 (\the\FSRight,\the\DBGyA)->(\the\FSRight,\the\yHV)}
+      \typeout{DBG FS HVHVH H2 (\the\FSRight,\the\yHV)->(\the\FSLeft,\the\yHV)}
+      \typeout{DBG FS HVHVH V2 (\the\FSLeft,\the\yHV)->(\the\FSLeft,\the\DBGyB)}
+      \typeout{DBG FS HVHVH H3 (\the\FSLeft,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
   \fi
   % visible label if used
   \ifDoShowLabel
-    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
+    \pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+    \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+    \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+    \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
       {\LinkLabelText{\FSSign}{\pgfmathprintnumber{\FSPeriodsAbs}}};\fi}
 
-% FF: right rail
+% FF: HVH vs HVHVH with label-driven Lout/Lin and DirectionGuard
 \newganttlinktype{FF}{%
   \ganttsetstartanchor{east} \ganttsetendanchor{east}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
-  \pgfmathsetlengthmacro{\xForward}{\xLeft+\xOffsetBase}%
-  % three-lines adjustment: ensure vertical after target finish when span large
-  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
-  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
-  \ifdim\tempLen>\tempLenB
-    \pgfmathsetlengthmacro{\xMidA}{\xLeft+\xOffsetBase}
-    \pgfmathsetlengthmacro{\xMidB}{\xRight+\xOffsetBase}
-    \pgfmathsetlengthmacro{\xForward}{max(\xMidA,\xMidB)}
-  \fi
-  \draw [/pgfgantt/link]
-    (\xLeft,\yUpper)--(\xForward,\yUpper)--(\xForward,\yLower)--(\xRight,\yLower);%
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
+  % 1) Medir etiqueta -> Lout/Lin
+  \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
+  \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
+  \setlength{\LoutLen}{\xOffsetBase}\setlength{\LinLen}{\xOffsetBase}% baseline
   \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
   \DoShowLabelfalse\pgfkeysgetvalue{/pgfgantt/link label show}{\LinkLblShowOpt}%
   \def\Yes{true}\def\No{false}%
   \ifx\LinkLblShowOpt\empty\relax\ifShowLinkNumbers\DoShowLabeltrue\fi\else\ifx\LinkLblShowOpt\Yes\DoShowLabeltrue\fi\fi%
   \ifDoShowLabel
-    \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
-    \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
     \pgfmathsetmacro{\FFPeriodsSigned}{(\xFinishTgt/1pt - \xFinishSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
     \pgfmathsetmacro{\FFPeriodsInt}{round(\FFPeriodsSigned)}%
     \pgfmathparse{ifthenelse(\FFPeriodsInt>=0,"+","-")}\let\FFSign\pgfmathresult%
     \pgfmathsetmacro{\FFPeriodsAbs}{abs(\FFPeriodsInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
-    \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
+    \def\LocalLinkTextColor{\LinkTextColor}%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
-    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
+    % medir ancho etiqueta en salida east (ancla west) invisible
+    \node[font=\scriptsize\bfseries, name=FFlab, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, opacity=0,
+          anchor=west, xshift=\LinkGap] at (\xLeft,\yUpper)
+          {\LinkLabelText{\FFSign}{\pgfmathprintnumber{\FFPeriodsAbs}}};
+    \pgfextractx{\LabelRightX}{\pgfpointanchor{FFlab}{west}}\pgfextractx{\LabelLeftX}{\pgfpointanchor{FFlab}{east}}%
+    \setlength{\LabelWLen}{\LabelLeftX}\addtolength{\LabelWLen}{-\LabelRightX}
+    \setlength{\tempLen}{\LabelWLen}\addtolength{\tempLen}{\LabelPadLen}
+    \ifdim\tempLen>\LoutLen \setlength{\LoutLen}{\tempLen}\fi
+  \fi
+  % 2) Evaluar HVH vs 5 por separación (Lout+Lin)
+  % Existe Xv >= Xstart+Lout y Xv >= Xend+Lin -> HVH
+  \newif\ifUseHVH \UseHVHfalse
+  \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen} % Xstart+Lout (here 'start' is finish of src)
+  \setlength{\tempLenB}{\xFinishTgt}\addtolength{\tempLenB}{\LinLen} % Xend+Lin
+  \ifdim\tempLen>\xFinishSrc \ifdim\tempLenB>\xFinishTgt \UseHVHtrue\fi\fi
+  % 3) yHV near/far para 5 tramos
+  \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
+  \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi
+  \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+  \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi
+  \ifx\LocalHVRef\HVNear
+    \setlength{\yHV}{\yUpper}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+  \else
+    \setlength{\yHV}{\yLower}\ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi
+  \fi
+  % 4) Dibujar según caso con DirectionGuard
+  \ifUseHVH
+    % vertical en Xv = max(Xstart+Lout, Xend+Lin)
+    \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}
+    \setlength{\tempLenB}{\xFinishTgt}\addtolength{\tempLenB}{\LinLen}
+    \ifdim\tempLen>\tempLenB \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\else\pgfmathsetlengthmacro{\xMid}{\the\tempLenB}\fi
+    % DirectionGuard (start east: xMid >= Xstart+Lout; end east: xMid >= Xend+Lin)
+    \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}
+    \ifdim\xMid<\tempLen \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\fi
+    \setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{\LinLen}
+    \ifdim\xMid<\tempLen \pgfmathsetlengthmacro{\xMid}{\the\tempLen}\fi
+    \draw [/pgfgantt/link]
+      (\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);%
+  \else
+    % cinco tramos con barandales por Lout/Lin (ambos a la derecha)
+    \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}
+    \pgfmathsetlengthmacro{\FFRightA}{\the\tempLen}
+    \setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{\LinLen}
+    \pgfmathsetlengthmacro{\FFRightB}{\the\tempLen}
+    % DirectionGuard
+    \setlength{\tempLen}{\xFinishSrc}\addtolength{\tempLen}{\LoutLen}\ifdim\FFRightA<\tempLen \pgfmathsetlengthmacro{\FFRightA}{\the\tempLen}\fi
+    \setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{\LinLen}\ifdim\FFRightB<\tempLen \pgfmathsetlengthmacro{\FFRightB}{\the\tempLen}\fi
+    \draw [/pgfgantt/link]
+      (\xLeft,\yUpper)--(\FFRightA,\yUpper)--(\FFRightA,\yHV)--(\FFRightB,\yHV)--(\FFRightB,\yLower)--(\xRight,\yLower);%
+  \fi
+  % Etiqueta visible (no re-toca quiebres)
+  \ifDoShowLabel
+    \pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+    \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+    \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+    \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
       {\LinkLabelText{\FFSign}{\pgfmathprintnumber{\FFPeriodsAbs}}};\fi}
 
 % Convenient aliases with trailing x (with labels and simple envelope where relevant)
 \newganttlinktype{SSx}{\ganttsetstartanchor{west} \ganttsetendanchor{west}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  % x-type: no per-link checks; keep it simple
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
   % measure starts
   \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
   \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
@@ -269,39 +511,65 @@
   \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
   \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi\setlength{\yHV}{\yUpper}%
   \ifdim\yLower<\yUpper\addtolength{\yHV}{-\tempLen}\else\addtolength{\yHV}{\tempLen}\fi%
-  \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xBack,\yUpper)--(\xBack,\yLower)--(\xRight,\yLower);%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  % ensure SSx H1 covers label width to the left
+  \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \pgfmathsetmacro{\SSLblSigned}{(\xStartTgt/1pt - \xStartSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
+  \pgfmathsetmacro{\SSLblInt}{round(\SSLblSigned)}%
+  \pgfmathparse{ifthenelse(\SSLblInt>=0,"+","-")}\let\SSLblSign\pgfmathresult%
+  \pgfmathsetmacro{\SSLblAbs}{abs(\SSLblInt)}%
+  \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
+  \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
+  \node[font=\scriptsize\bfseries, name=SSxM, text=\LocalLinkTextColor, inner sep=\LinkLabelInnerSep, opacity=0,
+        anchor=east, xshift=-\LinkGap] at (\xLeft,\yUpper)
+        {\LinkLabelText{\SSLblSign}{\pgfmathprintnumber{\SSLblAbs}}};
+  \pgfextractx{\LabelLeftX}{\pgfpointanchor{SSxM}{west}}%
+  \setlength{\tempLen}{\LabelLeftX}\addtolength{\tempLen}{-\EpsLen}
+  \setlength{\tempLenB}{\xBack}\ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBack}{\the\tempLen}\fi
+  \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xBack,\yUpper)--(\xBack,\yLower)--(\xRight,\yLower);% 
+  % x-types always show label; ignore per-link flag
+  \DoShowLabeltrue\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
     \ganttsetstartanchor{west}  \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
     \ganttsetendanchor{west}    \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
     \pgfmathsetmacro{\SSLblSigned}{(\xStartTgt/1pt - \xStartSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
     \pgfmathsetmacro{\SSLblInt}{round(\SSLblSigned)}%
     \pgfmathparse{ifthenelse(\SSLblInt>=0,"+","-")}\let\SSLblSign\pgfmathresult%
     \pgfmathsetmacro{\SSLblAbs}{abs(\SSLblInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
+    \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
     \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
-    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
-      {\LinkLabelText{\SSLblSign}{\pgfmathprintnumber{\SSLblAbs}}};\fi}
+    \pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+    \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+    \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+    \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
+      {\LinkLabelText{\SSLblSign}{\pgfmathprintnumber{\SSLblAbs}}};}
 \newganttlinktype{SFx}{\ganttsetstartanchor{west} \ganttsetendanchor{east}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  % x-type: no per-link checks; keep it simple
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
   \pgfmathsetlengthmacro{\xEnvExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}%
+  % (no base debug dump; keep output clean and em-only)
   \pgfmathsetlengthmacro{\xStartSrc}{\xLeft}%
   \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  % x-types always show label; impacts left break width calc
+  \DoShowLabeltrue\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
     \pgfmathsetmacro{\SFLblSigned}{(\xFinishTgt/1pt - \xStartSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
     \pgfmathsetmacro{\SFLblInt}{round(\SFLblSigned)}%
     \pgfmathparse{ifthenelse(\SFLblInt>=0,"+","-")}\let\SFLblSign\pgfmathresult%
     \pgfmathsetmacro{\SFLblAbs}{abs(\SFLblInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
+    \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
     \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
     \node[font=\scriptsize\bfseries, name=SFxlab, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, opacity=0, anchor=east, xshift=-\LinkGap] at (\xLeft,\yUpper)
       {\LinkLabelText{\SFLblSign}{\pgfmathprintnumber{\SFLblAbs}}};
-    \pgfextractx{\LabelLeftX}{\pgfpointanchor{SFxlab}{west}}\else\setlength{\LabelLeftX}{\xLeft}\fi%
+    \pgfextractx{\LabelLeftX}{\pgfpointanchor{SFxlab}{west}}%
   \setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\xOffsetBase}%
-  \setlength{\tempLenB}{\LabelLeftX}\addtolength{\tempLenB}{-\EpsLen}%
+  % Use a clear pad in em for label clearance (no eps noise)
+  \setlength{\tempLenB}{\LabelLeftX}\addtolength{\tempLenB}{-\LabelPadLen}%
   \ifdim\tempLen<\tempLenB \pgfmathsetlengthmacro{\xBreakLeft}{\the\tempLen}\else\pgfmathsetlengthmacro{\xBreakLeft}{\the\tempLenB}\fi%
   \pgfkeysgetvalue{/pgfgantt/link hv gap}{\LinkHVGapOpt}\setlength{\tempLen}{\LinkHVGap}%
   \ifx\LinkHVGapOpt\empty\else\setlength{\tempLen}{\LinkHVGapOpt}\fi\setlength{\yHV}{\yUpper}%
@@ -311,22 +579,66 @@
   \setlength{\xEnvMin}{\xFinishTgt}\setlength{\xEnvMax}{\xStartSrc}%
   \begingroup\def\DoBar##1##2##3##4{\ifdim ##2>\yMin \ifdim ##1<\yMax \ifdim ##3<\xEnvMin \setlength{\xEnvMin}{##3}\fi \ifdim ##4>\xEnvMax \setlength{\xEnvMax}{##4}\fi \fi\fi} \the\GanttBarToks\endgroup
   \pgfmathsetlengthmacro{\xBreakRight}{\xFinishTgt+\xOffsetBase}%
-  \setlength{\tempLen}{\xEnvMax}\addtolength{\tempLen}{\xOffsetBase}\addtolength{\tempLen}{\xEnvExtra}%
+  % Right rail: add envelope extra purely in em units
+  \setlength{\tempLen}{\xEnvMax}\addtolength{\tempLen}{\xOffsetBase}\addtolength{\tempLen}{\LabelPadLen}%
   \ifdim\xEnvMin<\xEnvMax \ifdim\tempLen>\xBreakRight \pgfmathsetlengthmacro{\xBreakRight}{\the\tempLen}\fi\fi%
   \pgfkeysgetvalue{/pgfgantt/link sf right}{\LinkSFR}\ifx\LinkSFR\empty\else\xdef\xBreakRight{\LinkSFR}\fi%
-  % three-lines vs five-lines
-  \setlength{\tempLen}{\xRight}\addtolength{\tempLen}{-\xLeft}\ifdim\tempLen<0pt\setlength{\tempLen}{-\tempLen}\fi
-  \setlength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}\addtolength{\tempLenB}{\xOffsetBase}
-  \ifdim\tempLen>\tempLenB
-    \pgfmathsetlengthmacro{\xMid}{\xLeft-\xOffsetBase}
+  % debug: dump env and breaks
+  \ifx\LinkDbgOpt\empty\else
+    \typeout{DBG SFx env: xStartSrc=\the\xStartSrc, xFinishTgt=\the\xFinishTgt, xEnvMin=\the\xEnvMin, xEnvMax=\the\xEnvMax}
+    \setlength{\tempLen}{\xBreakLeft}\typeout{DBG SFx xBreakLeft=\the\tempLen}
+    \setlength{\tempLen}{\xBreakRight}\typeout{DBG SFx xBreakRight=\the\tempLen}
+    \typeout{DBG SFx LabelLeftX=\the\LabelLeftX}
+  \fi
+  % Decide HVH first; conditions for HVH to respect rules:
+  % - exit west: xMid < xStartSrc
+  % - arrive from left into east anchor: xMid <= xFinishTgt - Eps
+  % - outside envelope: xMid <= xEnvMin - xOffsetBase - xEnvExtra (if intermedias exist)
+  % - sufficient horizontal gap: (xStartSrc - xFinishTgt) >= 3*xOffsetBase
+  \newif\ifUseSFxHVH \UseSFxHVHtrue
+  % clamp left rail by envelope
+  % Clamp left rail purely in em units
+  \setlength{\tempLen}{\xEnvMin}\addtolength{\tempLen}{-\xOffsetBase}\addtolength{\tempLen}{-\LabelPadLen}\ifdim\xBreakLeft>\tempLen \pgfmathsetlengthmacro{\xBreakLeft}{\the\tempLen}\fi
+  % compute gap = xStartSrc - xFinishTgt
+  %\setlength{\tempLen}{\xStartSrc}\addtolength{\tempLen}{-\xFinishTgt}
+  % Simplify path decision: always use HVHVH for x-types
+  \UseSFxHVHfalse
+  %\setlength{\tempLen}{\xFinishTgt}\addtolength{\tempLen}{-\EpsLen}\ifdim\xBreakLeft>\tempLen \UseSFxHVHfalse\fi
+  %\setlength{\tempLen}{\xStartSrc}\ifdim\xBreakLeft>\tempLen \UseSFxHVHfalse\fi
+  \ifUseSFxHVH
+    \pgfmathsetlengthmacro{\xMid}{\xBreakLeft}
     \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xMid,\yUpper)--(\xMid,\yLower)--(\xRight,\yLower);%
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \typeout{DBG SFx HVH H1 (\the\DBGxA,\the\DBGyA)->(\xMid,\the\DBGyA)}
+      \typeout{DBG SFx HVH V  (\xMid,\the\DBGyA)->(\xMid,\the\DBGyB)}
+      \typeout{DBG SFx HVH H2 (\xMid,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
   \else
     \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xBreakLeft,\yUpper)--(\xBreakLeft,\yHV)--(\xBreakRight,\yHV)--(\xBreakRight,\yLower)--(\xRight,\yLower);%
+    \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+    \ifx\LinkDbgOpt\empty\else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+      \setlength{\DBGxA}{\xLeft}\typeout{DBG SFx H1 (\the\DBGxA,\the\DBGyA)->(\xBreakLeft,\the\DBGyA)}
+      \typeout{DBG SFx V1 (\xBreakLeft,\the\DBGyA)->(\xBreakLeft,\the\yHV)}
+      \typeout{DBG SFx H2 (\xBreakLeft,\the\yHV)->(\xBreakRight,\the\yHV)}
+      \typeout{DBG SFx V2 (\xBreakRight,\the\yHV)->(\xBreakRight,\the\DBGyB)}
+      \typeout{DBG SFx H3 (\xBreakRight,\the\DBGyB)->(\the\DBGxB,\the\DBGyB)}
+    \fi
   \fi
-  \ifShowLinkNumbers\node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
+  \ifDoShowLabel\pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+  \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+  \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+  \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+  \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+  \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+  \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=east, xshift=-\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
     {\LinkLabelText{\SFLblSign}{\pgfmathprintnumber{\SFLblAbs}}};\fi}
 \newganttlinktype{FSx}{\ganttsetstartanchor{east} \ganttsetendanchor{west}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  % x-type: no per-link checks; keep it simple
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
   \pgfmathsetlengthmacro{\xEnvExtra}{\LinkEnvExtraFactor*\ganttvalueof{x unit}}%
   \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
   \pgfmathsetlengthmacro{\xStartTgt}{\xRight}%
@@ -341,21 +653,77 @@
   \pgfmathsetlengthmacro{\FSLeft}{\xStartTgt-\xOffsetBase}%
   \setlength{\tempLen}{\xEnvMin}\addtolength{\tempLen}{-\xOffsetBase}\addtolength{\tempLen}{-\xEnvExtra}%
   \ifdim\xEnvMin<\xEnvMax \ifdim\tempLen<\FSLeft \pgfmathsetlengthmacro{\FSLeft}{\the\tempLen}\fi\fi%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  % allow override of left rail before deciding path
+  \pgfkeysgetvalue{/pgfgantt/link fs left}{\LinkFSL}\ifx\LinkFSL\empty\else\xdef\FSLeft{\LinkFSL}\fi%
+  % measure label width and decide between HVH (3) and HVHVH (5)
+  \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \pgfmathsetmacro{\FSLblSigned}{(\xStartTgt/1pt - \xFinishSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
+  \pgfmathsetmacro{\FSLblInt}{round(\FSLblSigned)}%
+  \pgfmathparse{ifthenelse(\FSLblInt>=0,"+","-")}\let\FSLblSign\pgfmathresult%
+  \pgfmathsetmacro{\FSLblAbs}{abs(\FSLblInt)}%
+  \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
+  \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
+  \node[font=\scriptsize\bfseries, name=FSxM, text=\LocalLinkTextColor, inner sep=\LinkLabelInnerSep, opacity=0,
+        anchor=west, xshift=\LinkGap] at (\xLeft,\yUpper)
+        {\LinkLabelText{\FSLblSign}{\pgfmathprintnumber{\FSLblAbs}}};
+  \pgfextractx{\LabelRightX}{\pgfpointanchor{FSxM}{east}}%
+  \setlength{\LblMinEnd}{\LabelRightX}\addtolength{\LblMinEnd}{\EpsLen}
+  \newif\ifUseFSxHVH \UseFSxHVHfalse
+  \setlength{\tempLen}{\FSLeft}\addtolength{\tempLen}{-\FSRight}% >=0 means room to place single vertical and still exit/enter from outside
+  \ifdim\tempLen> -0.0001pt \UseFSxHVHtrue\fi
+  % require that HVH first segment reaches beyond label
+  \setlength{\tempLen}{\FSLeft}\ifdim\tempLen<\LblMinEnd \UseFSxHVHfalse\fi
+  % disallow HVH if vertical falls inside envelope
+  \setlength{\tempLen}{\xEnvMin}\setlength{\tempLenB}{\xEnvMax}\setlength{\tempLenC}{\FSLeft}%
+  \ifdim\tempLenC>\tempLen \ifdim\tempLenC<\tempLenB \UseFSxHVHfalse\fi\fi
+  \pgfkeysgetvalue{/pgfgantt/link debug}{\LinkDbgOpt}%
+  \ifx\LinkDbgOpt\empty\else
+    \setlength{\DBGxA}{\xLeft}\setlength{\DBGyA}{\yUpper}\setlength{\DBGxB}{\xRight}\setlength{\DBGyB}{\yLower}
+    \ifUseFSxHVH
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGxB}{\FSLeft}\typeout{DBG FSx HVH H1 (\the\DBGxA,\the\DBGyA)->(\the\DBGxB,\the\DBGyA)}
+      \typeout{DBG FSx HVH V  (\the\DBGxB,\the\DBGyA)->(\the\DBGxB,\the\DBGyB)}
+      \setlength{\DBGxA}{\xRight}\typeout{DBG FSx HVH H2 (\the\DBGxB,\the\DBGyB)->(\the\DBGxA,\the\DBGyB)}
+    \else
+      \setlength{\DBGxA}{\xLeft}\setlength{\DBGxB}{\FSRight}\typeout{DBG FSx H1 (\the\DBGxA,\the\DBGyA)->(\the\DBGxB,\the\DBGyA)}
+      \typeout{DBG FSx V1 (\the\DBGxA,\the\DBGyA)->(\the\DBGxA,\the\yHV)}
+      \setlength{\DBGxB}{\FSLeft}\typeout{DBG FSx H2 (\the\DBGxA,\the\yHV)->(\the\DBGxB,\the\yHV)}
+      \typeout{DBG FSx V2 (\the\DBGxB,\the\yHV)->(\the\DBGxB,\the\DBGyB)}
+      \setlength{\DBGxA}{\xRight}\typeout{DBG FSx H3 (\the\DBGxB,\the\DBGyB)->(\the\DBGxA,\the\DBGyB)}
+    \fi
+  \fi
+  % (label drawn after path to overlay it)
+  \ifUseFSxHVH
+    % HVH: vertical at FSLeft (left rail), exits source eastward and enters target westward from outside
+    \draw [/pgfgantt/link](\xLeft,\yUpper)--(\FSLeft,\yUpper)--(\FSLeft,\yLower)--(\xRight,\yLower);%
+  \else
+    % HVHVH fallback; ensure FSRight covers label
+    \setlength{\tempLen}{\LblMinEnd}\setlength{\tempLenB}{\FSRight}\ifdim\tempLen>\tempLenB \pgfmathsetlengthmacro{\FSRight}{\the\tempLen}\fi
+    \draw [/pgfgantt/link](\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);%
+  \fi
+  % x-types always show label — draw after path so it occludes the line
+  \DoShowLabeltrue\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
     \pgfmathsetmacro{\FSLblSigned}{(\xStartTgt/1pt - \xFinishSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
     \pgfmathsetmacro{\FSLblInt}{round(\FSLblSigned)}%
     \pgfmathparse{ifthenelse(\FSLblInt>=0,"+","-")}\let\FSLblSign\pgfmathresult%
     \pgfmathsetmacro{\FSLblAbs}{abs(\FSLblInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
+    \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
     \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
-    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
-      {\LinkLabelText{\FSLblSign}{\pgfmathprintnumber{\FSLblAbs}}};\fi%
-  \pgfkeysgetvalue{/pgfgantt/link fs left}{\LinkFSL}\ifx\LinkFSL\empty\else\xdef\FSLeft{\LinkFSL}\fi%
-  \draw [/pgfgantt/link](\xLeft,\yUpper)--(\FSRight,\yUpper)--(\FSRight,\yHV)--(\FSLeft,\yHV)--(\FSLeft,\yLower)--(\xRight,\yLower);} 
+    \pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+    \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+    \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+    \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+    % keep original label position relative to the source end (after draw to overlay)
+    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
+      {\LinkLabelText{\FSLblSign}{\pgfmathprintnumber{\FSLblAbs}}};%
+}
 \newganttlinktype{FFx}{\ganttsetstartanchor{east} \ganttsetendanchor{east}%
-  \pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  % x-type: no per-link checks; keep it simple
+  %\pgfmathsetlengthmacro{\xOffsetBase}{\sfHorizFactor*\ganttvalueof{x unit}}%
+  \pgfmathsetlengthmacro{\xOffsetBase}{\sHorizLen}%
   % measure finishes
   \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
   \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
@@ -368,17 +736,38 @@
   \setlength{\tempLen}{\xFinishSrc}\ifdim\xFinishTgt>\tempLen \setlength{\tempLen}{\xFinishTgt}\fi
   \setlength{\tempLenB}{\xEnvMax}\ifdim\tempLenB>\tempLen \setlength{\tempLen}{\tempLenB}\fi
   \pgfmathsetlengthmacro{\xForward}{\the\tempLen + \xOffsetBase + \LinkEnvExtraFactor*\ganttvalueof{x unit}}%
+  % ensure FFx H1 covers label width (measure invisible label and extend if needed)
+  \setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  \pgfmathsetmacro{\FFLblSigned}{(\xFinishTgt/1pt - \xFinishSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
+  \pgfmathsetmacro{\FFLblInt}{round(\FFLblSigned)}%
+  \pgfmathparse{ifthenelse(\FFLblInt>=0,"+","-")}\let\FFLblSign\pgfmathresult%
+  \pgfmathsetmacro{\FFLblAbs}{abs(\FFLblInt)}%
+  \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
+  \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
+  \node[font=\scriptsize\bfseries, name=FFxM, text=\LocalLinkTextColor, inner sep=\LinkLabelInnerSep, opacity=0,
+        anchor=west, xshift=\LinkGap] at (\xLeft,\yUpper)
+        {\LinkLabelText{\FFLblSign}{\pgfmathprintnumber{\FFLblAbs}}};
+  \pgfextractx{\LabelRightX}{\pgfpointanchor{FFxM}{east}}%
+  \setlength{\tempLen}{\LabelRightX}\addtolength{\tempLen}{\EpsLen}
+  \setlength{\tempLenB}{\xForward}\ifdim\tempLen>\tempLenB \pgfmathsetlengthmacro{\xForward}{\the\tempLen}\fi
   \draw [/pgfgantt/link](\xLeft,\yUpper)--(\xForward,\yUpper)--(\xForward,\yLower)--(\xRight,\yLower);%
-  \ifShowLinkNumbers\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
+  % x-types always show label
+  \DoShowLabeltrue\setlength{\LinkGap}{\LinkGapM\MUnitLen}%
     \ganttsetstartanchor{east}  \pgfmathsetlengthmacro{\xFinishSrc}{\xLeft}%
     \ganttsetendanchor{east}    \pgfmathsetlengthmacro{\xFinishTgt}{\xRight}%
     \pgfmathsetmacro{\FFLblSigned}{(\xFinishTgt/1pt - \xFinishSrc/1pt)/(\ganttvalueof{x unit}/1pt)}%
     \pgfmathsetmacro{\FFLblInt}{round(\FFLblSigned)}%
     \pgfmathparse{ifthenelse(\FFLblInt>=0,"+","-")}\let\FFLblSign\pgfmathresult%
     \pgfmathsetmacro{\FFLblAbs}{abs(\FFLblInt)}%
-    \pgfkeysgetvalue{/pgfgantt/link label color}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
+    \pgfkeysgetvalue{/pgfgantt/lblcolor}{\LinkLblColorOpt}\def\LocalLinkTextColor{\LinkTextColor}%
     \ifx\LinkLblColorOpt\empty\else\def\LocalLinkTextColor{\LinkLblColorOpt}\fi%
     \pgfkeysgetvalue{/pgfgantt/link label plus}{\LinkLblPlusOpt}\UseLocalPlusfalse\LocalShowPlusSignfalse%
     \ifx\LinkLblPlusOpt\empty\else\UseLocalPlustrue\LocalShowPlusSigntrue\fi%
-    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=.6*\ganttvalueof{bar height}] at (\xLeft,\yUpper)
-      {\LinkLabelText{\FFLblSign}{\pgfmathprintnumber{\FFLblAbs}}};\fi} 
+    \pgfkeysgetvalue{/pgfgantt/link label yshift factor}{\LblYFacOpt}\def\LocalYShiftFac{\LinkLabelYShiftFactor}%
+    \ifx\LblYFacOpt\empty\else\def\LocalYShiftFac{\LblYFacOpt}\fi%
+    \pgfkeysgetvalue{/pgfgantt/link hv ref}{\LinkHVRefOpt}\def\LocalHVRef{near}\def\HVNear{near}%
+    \ifx\LinkHVRefOpt\empty\else\def\LocalHVRef{\LinkHVRefOpt}\fi%
+    \def\YShiftSigned{\LocalYShiftFac*\ganttvalueof{bar height}}%
+    \ifx\LocalHVRef\HVNear\else\def\YShiftSigned{-\LocalYShiftFac*\ganttvalueof{bar height}}\fi%
+    \node[font=\scriptsize\bfseries, text=\LocalLinkTextColor, fill=white, inner sep=\LinkLabelInnerSep, anchor=west, xshift=\LinkGap, yshift=\YShiftSigned] at (\xLeft,\yUpper)
+      {\LinkLabelText{\FFLblSign}{\pgfmathprintnumber{\FFLblAbs}}};}
